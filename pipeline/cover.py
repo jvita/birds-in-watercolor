@@ -1,8 +1,8 @@
-"""The cover's paintings: site/cover/{slug}.webp, cropped to the paint and sized for the collage.
+"""The cover's paintings: site/cover/{slug}.webp, cropped to the paint and sized for the cover.
 
 Birds in the collection come from site/i (by iNaturalist id); birds painted only for the cover
 (extra.py) come from work/img. Prints each photo credit, for the cover's credit line in site/index.html.
-Usage: python pipeline/cover.py     (to change the birds, edit COVER here and the collage in index.html)
+Usage: python pipeline/cover.py     (to change the birds, edit COVER here and the slideshow in index.html)
 """
 import json
 
@@ -10,7 +10,7 @@ from PIL import Image
 
 from common import SITE, work
 
-COVER = ['brown_creeper', 'northern_gannet', 'groove_billed_ani', 'red_breasted_nuthatch', 'common_loon']
+COVER = ['brown_creeper', 'northern_gannet', 'common_loon', 'groove_billed_ani', 'red_breasted_nuthatch']
 
 
 def main():

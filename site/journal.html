@@ -8,56 +8,70 @@
 <link rel="preload" href="fonts/lba-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <style>
-.sheet{position:absolute}   /* this page scrolls as a whole, so the paper scrolls with it */
-html,body{margin:0}
-main{max-width:1800px;margin:0 auto;padding:calc(var(--rim) + clamp(10px,2vw,24px)) calc(var(--rim) + max(18px,3vw)) calc(var(--rim) + 28px) calc(var(--rim) + max(24px,3.6vw))}
-header{display:grid;grid-template-columns:48px auto 48px;justify-content:center;align-items:center;gap:0 8px}
-header h2{font-weight:400;font-size:clamp(22px,2.6vw,32px);line-height:1.1;margin:0;text-align:center}
-.nav{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+/* The whole page fits the window and the painting gets most of it. From the top: the date, on the
+   line with the site icons; the parts of the day, with the song and notes buttons at the right; the
+   bird's name between the day arrows; the painting, or the notes in its place; the credits.
+   Every button is at least 44px tall, so it is easy to tap. */
+html,body{margin:0;height:100%;overflow:hidden}
+body{height:100dvh;min-height:0}
+main{--top:calc(var(--rim) + clamp(4px,1vw,12px));height:100%;max-width:1800px;margin:0 auto;display:flex;flex-direction:column;padding:var(--top) calc(var(--rim) + max(14px,3vw)) calc(var(--rim) + clamp(6px,1.4vh,18px)) calc(var(--rim) + max(18px,3.6vw))}
+header{flex:none}
+.dateline{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;min-height:44px;padding-right:136px}
+#date{font-weight:400;font-size:clamp(19px,1.9vw,25px);line-height:44px;margin:0;white-space:nowrap}
+/* the parts of the day at the left, the song and notes buttons at the right, on the line under the date */
+.bar{flex:none;display:flex;justify-content:space-between;align-items:center;font-size:20px;color:var(--sepia)}
+.tools{display:flex}
+#slots{display:flex;align-items:center}
+#slots button{min-height:44px;padding:0 5px;line-height:1.5;color:var(--sepia)}
+#slots button:first-child{padding-left:0}
+#slots button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#slots .dot{opacity:.6}
+#today{min-height:44px;padding:0 4px;font-size:16px;color:var(--sepia);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#today[hidden]{display:none}
+.tool,.nav{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:50%;color:var(--ink);opacity:.8;flex:none}
+.tool:hover,.nav:hover{opacity:1}
+.tool svg{width:24px;height:26px;overflow:visible}
+.tool svg *{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tool svg .fill{fill:currentColor}
 .nav svg{width:30px;height:20px}
-.sub{grid-column:1/-1;justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 4px;font-size:19px;line-height:1.2;color:var(--sepia)}
-.sub button{padding:4px 6px;color:var(--sepia)}
-.sub button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.sub .dot{opacity:.6}
-#today{margin-left:14px}
-#today[hidden]{display:inline;visibility:hidden}
-.plate{display:grid;grid-template-columns:minmax(0,1fr);gap:8px clamp(20px,3vw,48px);align-items:center}
-.paint{margin:0;display:flex;justify-content:center}
-.paint>img{display:block;width:min(100%,78vh);aspect-ratio:1;object-fit:contain}
-.notes{font-size:var(--fs,21px);min-height:var(--nh,0)}
-h1{font-weight:400;font-size:2.15em;line-height:1.15;margin:0}
-.sci{margin:.15em 0 0;font-size:.95em;color:var(--sepia)}
-.sci i{font-style:normal;color:var(--ink)}
-svg.rule{display:block;width:100%;height:14px;margin:.4em 0 .3em;overflow:visible}
-svg.rule path{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;opacity:.55}
-#summary{margin:0 0 .5em;max-width:62ch}
-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 .6em;margin:0 0 .4em}
-dt{color:var(--sepia)}dd{margin:0}
-#song{display:inline-grid;vertical-align:-.05em;width:44px;height:44px;margin:0 0 0 .1em;place-items:center;border-radius:50%;color:var(--ink);opacity:.8}
-#song:hover{opacity:1}
-.nw{white-space:nowrap}
-#song svg{width:24px;height:28px;overflow:visible}
 #song .slash{display:none}
 #song[aria-pressed=false] .slash{display:inline}
-#song[aria-pressed=false]{opacity:.55}
+#song[aria-pressed=false]{opacity:.6}
 #song.wait{animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.95}}
 @media (prefers-reduced-motion:reduce){#song.wait{animation:none}}
-.credits{margin-top:16px;font-size:17px;line-height:1.35;color:var(--sepia);display:grid;grid-template-columns:minmax(0,1fr);gap:4px 28px}
-.credits{min-height:var(--ch,0)}
+#view[data-view=paint] .to-paint,#view[data-view=notes] .to-notes{display:none}
+.namebar{flex:none;display:grid;grid-template-columns:44px minmax(0,auto) 44px;justify-content:center;align-items:center;gap:0 clamp(8px,2vw,28px);margin-top:2px}
+h1{font-weight:400;font-size:clamp(28px,3.4vw,44px);line-height:1.3;margin:0;text-align:center}
+#app{flex:1;min-height:0;display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;position:relative;margin:0 0 4px}
+.paint{margin:0;position:absolute;inset:0}
+.paint>img{display:block;width:100%;height:100%;object-fit:contain}
+/* the notes read from the top of the box, just under the name, in the largest hand that fits */
+.notes{position:absolute;inset:0;overflow:auto;padding-top:4px;font-size:21px}
+.notes>div{max-width:62ch;margin:0 auto}
+.stage[data-view=paint] .notes,.stage[data-view=notes] .paint{display:none}
+.sci{margin:0;font-size:.95em;line-height:1.5;color:var(--sepia)}
+.sci i{font-style:normal;color:var(--ink)}
+svg.rule{display:block;width:100%;height:14px;margin:.25em 0;overflow:visible}
+svg.rule path{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;opacity:.55}
+#summary{margin:0 0 .45em}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 .6em;margin:0}
+dt{color:var(--sepia)}dd{margin:0}
+.credits{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.4em;font-size:14px;line-height:1.5;color:var(--sepia);text-align:center}
 .credits p{margin:0}
 .msg{text-align:center;padding:80px 0}
-/* landscape screens with room: the whole page fits in the window, painting as large as it can be */
-@media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
- html,body{height:100%;min-height:0}
- main{height:100%;display:flex;flex-direction:column;padding-bottom:calc(var(--rim) + clamp(10px,1.8vh,22px))}
- #app{flex:1;min-height:0;display:flex;flex-direction:column}
- .plate{flex:1;min-height:0;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr)}
- .paint{height:100%;min-height:0}
- .paint>img{width:100%;height:100%}
- .notes{min-height:0;align-self:center}
- .credits{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(6px,1.5vh,16px)}
-}</style>
+/* phones: smaller words so the parts of the day and both buttons share one line */
+@media (max-width:400px){#date{font-size:17.5px}}
+@media (max-width:760px){
+ header{margin-top:0}
+ .bar{font-size:16px}
+ #today .long{display:none}
+ .dateline{column-gap:8px;padding-right:126px}
+ #slots button{padding:0 3px}
+ .credits{font-size:13px;gap:0 1em}
+}
+</style>
 </head>
 <body>
 <div class="sheet" aria-hidden="true"><i></i></div>
@@ -68,15 +82,14 @@ dt{color:var(--sepia)}dd{margin:0}
 </nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <filter id="deckle" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
- <filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="w"/><feGaussianBlur in="w" stdDeviation=".6" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="table" tableValues="0 .38 .72 .86 .92"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="d"/><feComposite in="s" in2="d" operator="in"/></filter>
+ <filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="w"/><feGaussianBlur in="w" stdDeviation=".4" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="table" tableValues="0 .5 .86 .96 1"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="d"/><feComposite in="s" in2="d" operator="in"/></filter>
 </svg>
 <main>
 <header>
- <button class="nav" id="prev" aria-label="Previous day"><svg viewBox="0 0 30 20" class="ink"><path d="M28 10.5C20 9.6 11 10.4 3 10M9 3.5C7 6 5 8 2.6 10c2.2 1.8 4.4 4 6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
- <h2 id="date" class="ink">Today</h2>
- <button class="nav" id="next" aria-label="Next day"><svg viewBox="0 0 30 20" class="ink"><path d="M2 10.5C10 9.6 19 10.4 27 10M21 3.5c2 2.5 4 4.5 6.4 6.5-2.2 1.8-4.4 4-6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
- <div class="sub ink"><span id="slots" role="group" aria-label="Time of day"><button data-s="0">morning</button><span class="dot">·</span><button data-s="1">afternoon</button><span class="dot">·</span><button data-s="2">evening</button></span><button id="today" hidden>back to today</button></div>
+ <div class="dateline ink"><h2 id="date">Today</h2><button id="today" aria-label="Back to today" hidden><span class="long">back to </span>today</button></div>
+ <div class="bar ink"><span id="slots" role="group" aria-label="Time of day"><button data-s="0">morning</button><span class="dot">·</span><button data-s="1">afternoon</button><span class="dot">·</span><button data-s="2">evening</button></span><span class="tools"><button id="song" class="tool" aria-pressed="true" aria-label="Mute the song"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M10.4 21.2V3.6c3 1.4 6.6 2.6 7.6 6.6"/><path class="fill" d="M10.2 21.4c-.4 2.6-3.6 4-6 3.2-1.8-.7-1.2-2.8.8-3.7 1.9-.9 4.3-.6 5.2.5z"/><path class="slash" d="M2.4 4.4c6.4 6.2 12.6 12.8 19 19.6"/></svg></button><button id="view" class="tool" data-view="paint" aria-label="Show the notes" title="Notes"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="to-notes"><path d="M6.2 3.3c4-.2 8-.1 12 0 .2 5.8.1 11.6 0 17.4-4 .2-8 .1-12 0-.2-5.8-.1-11.6 0-17.4z"/><path d="M8.7 8c2.3-.2 4.5-.1 6.8 0"/><path d="M8.6 11.9c2.3-.1 4.6-.1 6.9 0"/><path d="M8.7 15.8c1.5-.1 3-.1 4.4 0"/></g><g class="to-paint"><path d="M3.6 5.4c5.6-.2 11.2-.1 16.8 0 .2 4.4.1 8.8 0 13.2-5.6.2-11.2.1-16.8 0-.2-4.4-.1-8.8 0-13.2z"/><path d="M4 16.4c2.6-2.6 4.6-4.4 6.6-4.6 1.6-.1 2.6 1.6 4.2 1.4 1.6-.2 3-1.6 5-3"/><path d="M15.6 7.6c.9 0 1.5.6 1.5 1.4s-.7 1.4-1.5 1.4-1.4-.6-1.4-1.4.6-1.4 1.4-1.4z"/></g></svg></button></span></div>
 </header>
+<div class="namebar"><button class="nav" id="prev" aria-label="Previous day"><svg viewBox="0 0 30 20" class="ink"><path d="M28 10.5C20 9.6 11 10.4 3 10M9 3.5C7 6 5 8 2.6 10c2.2 1.8 4.4 4 6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><h1 id="name" class="ink"></h1><button class="nav" id="next" aria-label="Next day"><svg viewBox="0 0 30 20" class="ink"><path d="M2 10.5C10 9.6 19 10.4 27 10M21 3.5c2 2.5 4 4.5 6.4 6.5-2.2 1.8-4.4 4-6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
 <div id="app"><p class="msg ink">Opening the journal…</p></div>
 </main>
 <audio id="au" preload="none"></audio>
@@ -91,9 +104,10 @@ const DAY=864e5;
 const dayNum=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY);
 const fromNum=n=>{const u=new Date(n*DAY);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate())};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const pretty=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+// in full where there is room (Sunday, December 20, 2026), shortened on phones (Sun, Dec 20, 2026)
+const pretty=d=>{const w=innerWidth>760?'long':'short';return d.toLocaleDateString('en-US',{weekday:w,month:w,day:'numeric',year:'numeric'})};
 const today=dayNum(new Date());
-let birds=[],probe=[],cur=today,waiting=false;
+let birds=[],cur=today,waiting=false;
 // three birds a day, one for each part of it; consecutive days walk through the whole list, so no
 // bird comes round again for a year as long as there are at least 1,095 of them
 const nowSlot=()=>{const h=new Date().getHours();return h<12?0:h<17?1:2};
@@ -104,33 +118,35 @@ const pick=(d,s)=>{const n=birds.length,i=d*3+s;return birds[((i%n)+n)%n]};
 const wobble=(w,seed,y=7)=>{const r=rng(seed);let d=`M${2+r()*4} ${y+r()*2-1}`;const n=7;for(let i=1;i<=n;i++){const x=w*i/n-(i==n?3+r()*6:0);d+=` Q${x-w/n/2} ${y+(r()-.5)*3.2} ${x} ${y+(r()-.5)*1.6}`}return d};
 
 const fact=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
-const notes=(b,seed)=>{const s=b.song;return `
-  <h1 class="ink">${esc(b.name.replace(/\S+$/,''))}<span class="nw">${esc(b.name.match(/\S+$/)[0])}<button id="song" aria-pressed="true" aria-label="Mute the song" title="Its song, recorded in ${esc(s.place)}"><svg viewBox="0 0 24 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 21.2V3.6c3 1.4 6.6 2.6 7.6 6.6"/><path d="M10.2 21.4c-.4 2.6-3.6 4-6 3.2-1.8-.7-1.2-2.8.8-3.7 1.9-.9 4.3-.6 5.2.5z" fill="currentColor"/><path class="slash" d="M2.4 4.4c6.4 6.2 12.6 12.8 19 19.6"/></g></svg></button></span></h1>
+const notes=b=>`
   <p class="sci ink"><i>${esc(b.sci)}</i> · ${esc(b.familyName)} (${esc(b.family)})</p>
   <svg class="rule" aria-hidden="true"><path d=""/></svg>
   <div class="ink"><p id="summary">${esc(b.summary)}</p>
   <dl>${fact('Length',b.length)}${fact('Wingspan',b.wingspan)}${fact('Weight',b.weight)}${fact('Status',b.status)}</dl></div>
-`};
+`;
 const credits=b=>{const p=b.photo,s=b.song;return `
   <p>Original photograph: <a href="${esc(p.page)}">${esc(p.by)}</a> <span class="lic">(${esc(p.license)})</span></p>
   <p>Audio: <a href="${esc(s.obs)}">${esc(s.by)}</a> <span class="lic">(${esc(s.license)})</span></p>
   <p>Notes: <a href="${esc(b.wiki)}">Wikipedia</a> <span class="lic">(CC BY-SA 4.0)</span></p>
 `};
+// the painting or the notes, one at a time; the choice holds from bird to bird
+let view='paint';
+function show(){const st=$('stage'),v=$('view');v.dataset.view=view;
+ v.setAttribute('aria-label',view==='paint'?'Show the notes':'Show the painting');v.title=view==='paint'?'Notes':'Painting';
+ if(st){st.dataset.view=view;fit()}}
+$('view').onclick=()=>{view=view==='paint'?'notes':'paint';show()};
 function render(){
- const b=pick(cur,slot),d=fromNum(cur),seed=cur*21+slot*7+3;
+ const b=pick(cur,slot),d=fromNum(cur);
  $('date').textContent=pretty(d);
  $('today').hidden=cur===today;
  for(const x of document.querySelectorAll('#slots button'))x.setAttribute('aria-pressed',+x.dataset.s===slot);
- $('app').innerHTML=`<div class="plate">
- <figure class="paint"><img id="pic" alt="Watercolor painting of a ${esc(b.name.toLowerCase())}"></figure>
- <div class="notes">${notes(b,seed)} </div></div>
- <div class="credits ink">
-${credits(b)}
- </div>`;
- const rule=document.querySelector('svg.rule');rule.querySelector('path').setAttribute('d',wobble(rule.clientWidth||400,seed));
+ $('name').textContent=b.name;
+ $('app').innerHTML=`<div class="stage" id="stage"><figure class="paint"><img id="pic" alt="Watercolor painting of a ${esc(b.name.toLowerCase())}"></figure>
+ <div class="notes"><div>${notes(b)}</div></div></div>
+ <div class="credits ink">${credits(b)}</div>`;
+ $('song').title=`Its song, recorded in ${b.song.place}`;
  au.pause();master=0;au.removeAttribute('src');
- $('song').onclick=e=>{e.stopPropagation();if(target){setMuted(true);stop()}else{setMuted(false);start()}};
- fit();
+ show();
  $('pic').src=`i/${b.id}.webp`;au.src=`s/${b.id}.mp3`;if(muted){waiting=false;label()}else start();
  location.hash=cur===today&&slot===nowSlot()?'':`${iso(d)}/${slot+1}`;
  if(!location.hash)history.replaceState(null,'',location.pathname+location.search);
@@ -161,23 +177,22 @@ function start(){ensure();target=1;label();
  .then(()=>{if(ctx&&ctx.state!=='running')throw 0;waiting=false;label();run()})
  .catch(()=>{au.pause();target=0;waiting=true;label()})}
 function stop(){target=0;label();run()}
-const wake=e=>{if(waiting&&!muted&&!e.target.closest('#song,#prev,#next,#today,#slots,a'))start()};
+const wake=e=>{if(waiting&&!muted&&!e.target.closest('#song,#view,#prev,#next,#today,#slots,a'))start()};
+$('song').onclick=e=>{e.stopPropagation();if(target){setMuted(true);stop()}else{setMuted(false);start()}};
 addEventListener('pointerdown',wake);addEventListener('keydown',wake);
-const WIDE=matchMedia('(min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5)');
-function fit(){const col=document.querySelector('.notes');if(!col||!birds.length)return;
- const root=document.documentElement.style,pr=document.createElement('div');
- pr.className='notes';pr.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${col.clientWidth}px;min-height:0`;
- document.body.appendChild(pr);
- const tallest=fs=>{pr.style.fontSize=fs+'px';let h=0;for(const b of probe){pr.innerHTML=notes(b,1);h=Math.max(h,pr.offsetHeight)}return h};
- if(WIDE.matches){const room=document.querySelector('.plate').clientHeight;let lo=13,hi=25;
-  while(hi-lo>.25){const m=(lo+hi)/2;if(tallest(m)<=room)lo=m;else hi=m}
-  root.setProperty('--fs',lo+'px');root.setProperty('--nh','0px')}
- else{const fs=innerWidth<500?19:21;root.setProperty('--fs',fs+'px');root.setProperty('--nh',tallest(fs)+'px')}
- const cr=document.querySelector('.credits');pr.className='credits';pr.style.width=cr.clientWidth+'px';pr.style.fontSize='';
- let ch=0;for(const b of cprobe){pr.innerHTML=credits(b);ch=Math.max(ch,pr.offsetHeight)}root.setProperty('--ch',ch+'px');
- pr.remove();
- const rule=document.querySelector('svg.rule');if(rule)rule.querySelector('path').setAttribute('d',wobble(rule.clientWidth||400,cur*21+slot*7+3))}
-const sizer=new ResizeObserver(()=>fit());sizer.observe(document.body);
+// the picture-frame app (frame/) silences the song while the phone's screen is off
+let resume=false;
+addEventListener('birds:pause',()=>{if(!target)return;resume=true;au.pause();target=master=0;if(gain)gain.gain.value=0;label()});
+addEventListener('birds:resume',()=>{if(resume&&!muted)start();resume=false});
+// the notes take the largest handwriting at which they fit the room the painting had
+function fit(){const nt=document.querySelector('.notes');if(!nt||view!=='notes')return;
+ const inner=nt.firstElementChild,cap=innerWidth<500?19:innerWidth<900?22:innerWidth<1300?26:30;
+ const fits=f=>{nt.style.fontSize=f+'px';return inner.offsetHeight<=nt.clientHeight-8};
+ let lo=11,hi=cap;   // the very longest notes may still need the box to scroll on the smallest phones
+ if(fits(hi))lo=hi;else while(hi-lo>.25){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}
+ nt.style.fontSize=lo+'px';
+ const rule=nt.querySelector('svg.rule');rule.querySelector('path').setAttribute('d',wobble(rule.clientWidth||400,cur*21+slot*7+3))}
+const sizer=new ResizeObserver(()=>{if(birds.length)$('date').textContent=pretty(fromNum(cur));fit()});sizer.observe(document.body);
 document.fonts?.ready.then(fit);
 const go=(n,s=slot)=>{cur=n;slot=s;render()};
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('today').onclick=()=>go(today,nowSlot());
@@ -186,12 +201,7 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur-1);if(e.key==='Arro
 const fromHash=()=>{const m=location.hash.match(/^#(\d{4})-(\d\d)-(\d\d)(?:\/([123]))?$/);
  return m?[dayNum(new Date(+m[1],m[2]-1,+m[3])),m[4]?m[4]-1:0]:[today,nowSlot()]};
 addEventListener('hashchange',()=>{const [n,s]=fromHash();if(n!==cur||s!==slot)go(n,s)});
-// the text is fitted to the longest entries only (measuring all of them would take seconds)
-let cprobe=[];
-const len=b=>b.name.length*3+b.sci.length+b.familyName.length+b.family.length+b.summary.length+[b.length,b.wingspan,b.weight,b.status].join('').length;
-const clen=b=>b.photo.by.length+b.photo.license.length+b.song.by.length+b.song.license.length;
-fetch('data.json').then(r=>r.json()).then(d=>{birds=d;probe=[...d].sort((a,b)=>len(b)-len(a)).slice(0,12);
- cprobe=[...d].sort((a,b)=>clen(b)-clen(a)).slice(0,12);[cur,slot]=fromHash();render()}).catch(()=>{$('app').innerHTML='<p class="msg ink">The journal could not be opened.</p>'});
+fetch('data.json').then(r=>r.json()).then(d=>{birds=d;[cur,slot]=fromHash();render()}).catch(()=>{$('app').innerHTML='<p class="msg ink">The journal could not be opened.</p>'});
 }
 </script>
 </body>

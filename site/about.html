@@ -9,18 +9,19 @@
 <link rel="stylesheet" href="style.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden}
-main{position:fixed;inset:var(--rim);overflow-y:auto;overscroll-behavior:contain;outline:none;scrollbar-width:thin;scrollbar-color:rgb(93 94 114/.35) transparent;-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);padding:clamp(10px,2vw,24px) max(18px,3vw) 28px max(24px,3.6vw)}
+body{height:100dvh;min-height:0}
+main{position:fixed;inset:var(--rim);overflow-y:auto;overscroll-behavior:contain;outline:none;scrollbar-width:thin;scrollbar-color:rgb(79 80 101/.35) transparent;-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);padding:clamp(10px,2vw,24px) max(18px,3vw) 28px max(24px,3.6vw)}
 header{display:grid;grid-template-columns:48px auto 48px;justify-content:center;align-items:center;gap:0 8px;margin-bottom:clamp(8px,2vh,24px)}
-header h1{font-weight:400;font-size:clamp(26px,3.2vw,40px);line-height:1.1;margin:0;text-align:center}
+header h1{font-weight:400;font-size:clamp(26px,3.2vw,40px);line-height:1.35;margin:0;text-align:center}
 article{max-width:66ch;margin:0 auto}
-h2{font-weight:400;font-size:1.35em;line-height:1.2;margin:1.3em 0 .2em}
+h2{font-weight:400;font-size:1.35em;line-height:1.4;margin:1.3em 0 .2em}
 p{margin:0 0 .7em}
 .lead{font-size:1.08em}
 .muted{color:var(--sepia)}
 .support{margin:0 0 1em;font-size:.92em;color:var(--sepia)}
 .steps{list-style:none;padding:0;margin:clamp(10px,2vh,22px) auto clamp(10px,2vh,20px);max-width:1500px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px clamp(10px,2vw,28px)}
 .steps img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
-.steps p{margin:-.2em 0 0;font-size:.82em;line-height:1.3;text-align:center;color:var(--sepia)}
+.steps p{margin:-.2em 0 0;font-size:.82em;line-height:1.45;text-align:center;color:var(--sepia)}
 .steps .no{color:var(--ink)}
 .credit{font-size:.85em}
 @media (max-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -31,7 +32,7 @@ main>#pagenav{top:clamp(4px,1vw,12px);right:clamp(6px,1.4vw,18px)}</style>
 <div class="sheet" aria-hidden="true"><i></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <filter id="deckle" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
- <filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="w"/><feGaussianBlur in="w" stdDeviation=".6" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="table" tableValues="0 .38 .72 .86 .92"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="d"/><feComposite in="s" in2="d" operator="in"/></filter>
+ <filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="w"/><feGaussianBlur in="w" stdDeviation=".4" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="table" tableValues="0 .5 .86 .96 1"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="d"/><feComposite in="s" in2="d" operator="in"/></filter>
 </svg>
 <main tabindex="-1">
 <nav id="pagenav" class="ink" aria-label="Site">
