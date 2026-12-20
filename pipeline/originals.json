@@ -1,0 +1,322 @@
+[
+ {
+  "slug": "american_goldfinch",
+  "name": "American goldfinch",
+  "sci": "Spinus tristis",
+  "family": "Fringillidae",
+  "familyName": "Finches, Euphonias, and Allies",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The American goldfinch is a small North American bird in the finch family. It is migratory, ranging from mid-Alberta to North Carolina during the breeding season, and from just south of the Canada–United States border to Mexico during the winter.",
+  "wiki": "https://en.wikipedia.org/wiki/American_goldfinch",
+  "inat": "https://www.inaturalist.org/taxa/145310",
+  "length": "11–14 cm (4.3–5.5 in)",
+  "wingspan": "19–22 cm (7.5–8.7 in)",
+  "weight": "11–20 g (0.4–0.7 oz)",
+  "photo": {
+   "by": "Rodney Campbell",
+   "license": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Carduelis_tristis_-Michigan,_USA_-male-8.jpg"
+  },
+  "song": {
+   "by": "Mary Krieger",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "place": "Manitoba, Canada",
+   "date": "2020-06-14",
+   "obs": "https://www.inaturalist.org/observations/49580564",
+   "seconds": 6.6
+  },
+  "id": 145310,
+  "seed": 100
+ },
+ {
+  "slug": "american_robin",
+  "name": "American robin",
+  "sci": "Turdus migratorius",
+  "family": "Turdidae",
+  "familyName": "Thrushes",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The American robin is a migratory bird of the true thrush genus and Turdidae, the wider thrush family. It is named after the European robin because of its reddish-orange breast, though the two species are not closely related, with the European robin belonging to the Old World flycatcher family. The American robin is widely distributed throughout North America, wintering from southern Canada to central Mexico and along the Pacific coast.",
+  "wiki": "https://en.wikipedia.org/wiki/American_robin",
+  "inat": "https://www.inaturalist.org/taxa/12727",
+  "length": "23–28 cm (9–11 in)",
+  "wingspan": "31–41 cm (12–16 in)",
+  "weight": "about 77 g (2.7 oz)",
+  "photo": {
+   "by": "Rhododendrites",
+   "license": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:American_robin_(71307).jpg"
+  },
+  "song": {
+   "by": "feralbeetle",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "place": "Massachusetts, United States",
+   "date": "2020-04-23",
+   "obs": "https://www.inaturalist.org/observations/42959034",
+   "seconds": 22.0
+  },
+  "id": 12727,
+  "seed": 101
+ },
+ {
+  "slug": "barn_swallow",
+  "name": "Barn swallow",
+  "sci": "Hirundo rustica",
+  "family": "Hirundinidae",
+  "familyName": "Swallows and Martins",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The barn swallow is the most widespread species of swallow in the world, occurring on all continents, with vagrants reported even in Antarctica. It is a distinctive passerine bird with blue upperparts and a long, deeply forked tail. In Anglophone Europe, it is just called the swallow; in northern Europe, it is the only member of family Hirundinidae called a \"swallow\" rather than a \"martin\".",
+  "wiki": "https://en.wikipedia.org/wiki/Barn_swallow",
+  "inat": "https://www.inaturalist.org/taxa/11901",
+  "length": "17–19 cm (6½–7½ in), streamers included",
+  "wingspan": "32–34.5 cm (12½–13½ in)",
+  "weight": "16–22 g (0.6–0.8 oz)",
+  "photo": {
+   "by": "Andreas Trepte",
+   "license": "CC BY-SA 2.5",
+   "licurl": "https://creativecommons.org/licenses/by-sa/2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:Rauchschwalbe_Hirundo_rustica.jpg"
+  },
+  "song": {
+   "by": "Евгений Маринкин",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "place": "Chelyabinsk, Russia",
+   "date": "2024-05-26",
+   "obs": "https://www.inaturalist.org/observations/218359473",
+   "seconds": 22.0
+  },
+  "id": 11901,
+  "seed": 102
+ },
+ {
+  "slug": "black_capped_chickadee",
+  "name": "Black-capped chickadee",
+  "sci": "Poecile atricapillus",
+  "family": "Paridae",
+  "familyName": "Tits, Chickadees, and Titmice",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The black-capped chickadee is a small, nonmigratory, North American passerine bird that lives in deciduous and mixed forests. It is a member of the Paridae family, also known as tits. It has a distinct black cap on its head, a black bib underneath, and white cheeks. It has a white belly, buff sides, and gray wings, back, and tail. The bird is well known for its vocalizations, including its fee-bee song and its chick-a-dee-dee-dee call, from which it derives its name.",
+  "wiki": "https://en.wikipedia.org/wiki/Black-capped_chickadee",
+  "inat": "https://www.inaturalist.org/taxa/144815",
+  "length": null,
+  "wingspan": null,
+  "weight": "10–14 g (0.35–0.5 oz)",
+  "photo": {
+   "by": "Mdf",
+   "license": "CC BY-SA 3.0",
+   "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Poecile-atricapilla-001.jpg"
+  },
+  "song": {
+   "by": "Meghan Cassidy",
+   "license": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "place": "Minnesota, United States",
+   "date": "2026-04-26",
+   "obs": "https://www.inaturalist.org/observations/354804081",
+   "seconds": 9.8
+  },
+  "id": 144815,
+  "seed": 103
+ },
+ {
+  "slug": "blue_jay",
+  "name": "Blue jay",
+  "sci": "Cyanocitta cristata",
+  "family": "Corvidae",
+  "familyName": "Crows, Jays, and Magpies",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The blue jay is a passerine bird in the family Corvidae, native to eastern North America. It lives in most of the eastern and central United States; some eastern populations may be migratory. Resident populations are also in Newfoundland, Canada; breeding populations are found across southern Canada. It breeds in both deciduous and coniferous forests, and is common in residential areas. Its coloration is predominantly blue, with a white chest and underparts, and a blue crest; it has a black, U-shaped collar around its neck and a black border behind the crest. Males and females are similar in size and plumage, which does not vary throughout the year. Four subspecies have been recognized.",
+  "wiki": "https://en.wikipedia.org/wiki/Blue_jay",
+  "inat": "https://www.inaturalist.org/taxa/8229",
+  "length": "22–30 cm (9–12 in)",
+  "wingspan": "34–43 cm (13–17 in)",
+  "weight": "70–100 g (2.5–3.5 oz)",
+  "photo": {
+   "by": "Rhododendrites",
+   "license": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_jay_in_PP_(30960).jpg"
+  },
+  "song": {
+   "by": "Bradley Mazurek",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "place": "Ontario, Canada",
+   "date": "2025-04-20",
+   "obs": "https://www.inaturalist.org/observations/271681391",
+   "seconds": 9.6
+  },
+  "id": 8229,
+  "seed": 104
+ },
+ {
+  "slug": "common_kingfisher",
+  "name": "Common kingfisher",
+  "sci": "Alcedo atthis",
+  "family": "Alcedinidae",
+  "familyName": "Kingfishers",
+  "order": "Coraciiformes",
+  "status": "Least concern",
+  "summary": "The common kingfisher, also known as the Eurasian kingfisher and river kingfisher, is a small kingfisher with seven subspecies recognized within its wide distribution across Eurasia and North Africa. It is resident in much of its range, but migrates from areas where rivers freeze in winter.",
+  "wiki": "https://en.wikipedia.org/wiki/Common_kingfisher",
+  "inat": "https://www.inaturalist.org/taxa/2599",
+  "length": "about 16 cm (6½ in)",
+  "wingspan": "25 cm (10 in)",
+  "weight": "34–46 g (1.2–1.6 oz)",
+  "photo": {
+   "by": "Tony Wood",
+   "license": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Alcedo_atthis_-England-8_(cropped).jpg"
+  },
+  "song": {
+   "by": "Jeremy Barker",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "place": "Baden-Württemberg, Germany",
+   "date": "2020-11-12",
+   "obs": "https://www.inaturalist.org/observations/64785851",
+   "seconds": 8.3
+  },
+  "id": 2599,
+  "seed": 105
+ },
+ {
+  "slug": "eurasian_blue_tit",
+  "name": "Eurasian blue tit",
+  "sci": "Cyanistes caeruleus",
+  "family": "Paridae",
+  "familyName": "Tits, Chickadees, and Titmice",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The Eurasian blue tit is a small passerine bird in the tit family, Paridae. It is easily recognized by its blue and yellow plumage and small size.",
+  "wiki": "https://en.wikipedia.org/wiki/Eurasian_blue_tit",
+  "inat": "https://www.inaturalist.org/taxa/144849",
+  "length": "10.5–12 cm (4.1–4.7 in)",
+  "wingspan": "17.5–20 cm (6.9–7.9 in)",
+  "weight": "about 11 g (0.4 oz)",
+  "photo": {
+   "by": "Francis Franklin",
+   "license": "CC BY-SA 3.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Eurasian_blue_tit_Lancashire.jpg"
+  },
+  "song": {
+   "by": "Elena Obradović",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "place": "England, United Kingdom",
+   "date": "2026-04-08",
+   "obs": "https://www.inaturalist.org/observations/414185268",
+   "seconds": 8.8
+  },
+  "id": 144849,
+  "seed": 106
+ },
+ {
+  "slug": "european_robin",
+  "name": "European robin",
+  "sci": "Erithacus rubecula",
+  "family": "Muscicapidae",
+  "familyName": "Old World Flycatchers, Robins, and Chats",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The European robin, known simply as the robin or robin redbreast in the British Isles, is a small insectivorous passerine bird belonging to the Old World flycatcher family Muscicapidae. It is found across Europe, as far east as Western Siberia, and as far south as North Africa. It is sedentary in the west and south of its range, and migratory in the north and east of its range where winters are harsher.",
+  "wiki": "https://en.wikipedia.org/wiki/European_robin",
+  "inat": "https://www.inaturalist.org/taxa/13094",
+  "length": "12.5–14 cm (4.9–5.5 in)",
+  "wingspan": "20–22 cm (8–8.5 in)",
+  "weight": "16–22 g (0.6–0.8 oz)",
+  "photo": {
+   "by": "Francis C. Franklin",
+   "license": "CC BY-SA 3.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg"
+  },
+  "song": {
+   "by": "Andrew Skotnicki",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "place": "England, United Kingdom",
+   "date": "2026-02-18",
+   "obs": "https://www.inaturalist.org/observations/339203221",
+   "seconds": 22.0
+  },
+  "id": 13094,
+  "seed": 107
+ },
+ {
+  "slug": "northern_cardinal",
+  "name": "Northern cardinal",
+  "sci": "Cardinalis cardinalis",
+  "family": "Cardinalidae",
+  "familyName": "Cardinals and Allies",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The northern cardinal, also commonly known as the common cardinal, red cardinal, or simply cardinal, is a bird in the genus Cardinalis. It can be found in southeastern Canada, through the eastern United States from Maine to Minnesota to Texas, New Mexico, southern Arizona, southern California and south through Mexico, Belize, and Guatemala. It is also an introduced species in a few locations such as Bermuda and all major islands of Hawaii since its introduction in 1929. Its habitat includes woodlands, gardens, shrublands, and wetlands. It is the state bird of Illinois, Indiana, Kentucky, North Carolina, Ohio, Virginia, and West Virginia.",
+  "wiki": "https://en.wikipedia.org/wiki/Northern_cardinal",
+  "inat": "https://www.inaturalist.org/taxa/9083",
+  "length": "21–23.5 cm (8.3–9.3 in)",
+  "wingspan": "25–31 cm (9.8–12.2 in)",
+  "weight": null,
+  "photo": {
+   "by": "Rhododendrites",
+   "license": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Male_northern_cardinal_in_Central_Park_(52612).jpg"
+  },
+  "song": {
+   "by": "Aleksandr Berdnikov",
+   "license": "CC0",
+   "licurl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "place": "Massachusetts, United States",
+   "date": "2021-03-17",
+   "obs": "https://www.inaturalist.org/observations/71577658",
+   "seconds": 22.0
+  },
+  "id": 9083,
+  "seed": 108
+ },
+ {
+  "slug": "painted_bunting",
+  "name": "Painted bunting",
+  "sci": "Passerina ciris",
+  "family": "Cardinalidae",
+  "familyName": "Cardinals and Allies",
+  "order": "Passeriformes",
+  "status": "Least concern",
+  "summary": "The painted bunting is a species of bird in the cardinal family, Cardinalidae. It is native to North America. The bright plumage of the male develops beginning in the second year of life; in the first year, they can be distinguished from the female only by close inspection.",
+  "wiki": "https://en.wikipedia.org/wiki/Painted_bunting",
+  "inat": "https://www.inaturalist.org/taxa/10224",
+  "length": "12–14 cm (4.7–5.5 in)",
+  "wingspan": "21–23 cm (8.3–9.1 in)",
+  "weight": "13–19 g (0.5–0.7 oz)",
+  "photo": {
+   "by": "Dakota L.",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Male_Painted_Bunting_Singing.jpg"
+  },
+  "song": {
+   "by": "Jeffrey Harris",
+   "license": "CC BY 4.0",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/",
+   "place": "Mississippi, United States",
+   "date": "2021-04-27",
+   "obs": "https://www.inaturalist.org/observations/75472331",
+   "seconds": 14.3
+  },
+  "id": 10224,
+  "seed": 109
+ }
+]

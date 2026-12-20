@@ -1,0 +1,8 @@
+# the pipeline's downloads and intermediate files (several GB); see README
+/work/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.DS_Store

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bird of the day</title>
+<meta name="description" content="Bird of the day: a field journal with three birds a day, each a watercolor painted by a program from a real photograph, with notes and a recording of its song.">
+<script>
+// an old link to a day (index.html#2027-05-20/3) goes straight to that page of the journal
+if(/^#\d{4}-\d\d-\d\d/.test(location.hash))location.replace('journal.html'+location.hash);
+</script>
+<link rel="preload" href="cover/northern_gannet.webp" as="image">
+<link rel="preload" href="fonts/lba-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+main{position:fixed;inset:var(--rim);overflow-y:auto;overscroll-behavior:contain;outline:none;scrollbar-width:thin;scrollbar-color:rgb(93 94 114/.35) transparent;-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);padding:clamp(10px,2vw,24px) max(18px,3vw) 28px max(24px,3.6vw)}
+main{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(4px,1.2vh,14px);padding-bottom:clamp(14px,2.5vh,28px)}
+.title{font-weight:400;font-size:clamp(40px,6.4vw,84px);line-height:1;margin:0;text-align:center}
+.sub{margin:0;color:var(--sepia);font-size:clamp(18px,1.6vw,24px);text-align:center}
+/* the five paintings, overlapping like a sketchbook spread; positions in % of the collage box */
+.collage{position:relative;display:block;flex:none;width:min(100%,calc((100vh - 350px) * 1.8),1240px);aspect-ratio:1.8}
+.collage img{position:absolute;height:auto;mix-blend-mode:multiply;transition:transform .5s ease}
+.collage:hover img{transform:translateY(-3px)}
+.b-brown_creeper{left:10%;top:4%;width:24%}
+.b-northern_gannet{left:31%;top:0;width:38%}
+.b-groove_billed_ani{left:66%;top:2%;width:22%}
+.b-red_breasted_nuthatch{left:17%;top:52%;width:28%}
+.b-common_loon{left:46%;top:58%;width:33%}
+.open{margin:0;font-size:clamp(22px,2vw,28px);text-align:center}
+.open .dot{color:var(--sepia);margin:0 .4em}
+.open a.about{color:var(--sepia);font-size:.8em}
+.cred{margin:0;max-width:120ch;font-size:15px;line-height:1.35;color:var(--sepia);text-align:center}
+/* tall, narrow screens: the paintings stack into a taller arrangement */
+@media (max-aspect-ratio:1/1){
+ main{justify-content:flex-start;padding-top:clamp(28px,6vh,60px)}
+ .collage{width:min(100%,520px);aspect-ratio:.77}
+ .b-northern_gannet{left:13%;top:0;width:70%}
+ .b-brown_creeper{left:0;top:37%;width:40%}
+ .b-groove_billed_ani{left:59%;top:33%;width:38%}
+ .b-red_breasted_nuthatch{left:0;top:64%;width:50%}
+ .b-common_loon{left:44%;top:72%;width:56%}
+}</style>
+</head>
+<body>
+<div class="sheet" aria-hidden="true"><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="deckle" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="w"/><feGaussianBlur in="w" stdDeviation=".6" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="table" tableValues="0 .38 .72 .86 .92"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="d"/><feComposite in="s" in2="d" operator="in"/></filter>
+</svg>
+<main tabindex="-1">
+<h1 class="title ink">Bird of the day</h1>
+<p class="sub ink">a field journal of watercolor illustrations</p>
+<a class="collage" href="journal.html" aria-label="Open the journal">
+ <img class="b-brown_creeper" src="cover/brown_creeper.webp" width="877" height="889" alt="Watercolor painting of a brown creeper">
+ <img class="b-northern_gannet" src="cover/northern_gannet.webp" width="900" height="722" alt="Watercolor painting of a pair of northern gannets">
+ <img class="b-groove_billed_ani" src="cover/groove_billed_ani.webp" width="741" height="900" alt="Watercolor painting of a groove-billed ani">
+ <img class="b-red_breasted_nuthatch" src="cover/red_breasted_nuthatch.webp" width="900" height="583" alt="Watercolor painting of a red-breasted nuthatch">
+ <img class="b-common_loon" src="cover/common_loon.webp" width="900" height="474" alt="Watercolor painting of a common loon">
+</a>
+<p class="open ink"><a href="journal.html">Open the journal</a><span class="dot">·</span><a class="about" href="about.html">about</a></p>
+<p class="cred ink">Painted from photographs by <a href="https://www.inaturalist.org/photos/111578875">Carrie Seltzer</a> <span class="lic">(brown creeper, CC BY 4.0)</span>, <a href="https://commons.wikimedia.org/wiki/File:Affectionate_Gannets.jpg">Charlie From Bristol</a> <span class="lic">(northern gannets, CC BY 2.0)</span>, <a href="https://commons.wikimedia.org/wiki/File:Groove-billed_ani_(Crotophaga_sulcirostris)_Cayo.jpg">Charles J. Sharp</a> <span class="lic">(groove-billed ani, CC BY-SA 4.0)</span>, <a href="https://commons.wikimedia.org/wiki/File:Red-breasted_Nuthatch_(48859254972).jpg">Becky Matsubara</a> <span class="lic">(red-breasted nuthatch, CC BY 2.0)</span> and <a href="https://commons.wikimedia.org/wiki/File:Gavia_immer_-Minocqua,_Wisconsin,_USA_-swimming-8.jpg">John Picken</a> <span class="lic">(common loon, CC BY 2.0)</span>.</p>
+</main>
+<script src="paper.js"></script>
+<script>
+{
+document.querySelector('main').focus({preventScroll:true});
+}
+</script>
+</body>
+</html>

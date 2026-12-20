@@ -1,0 +1,25 @@
+[project]
+name = "birds-in-watercolor"
+version = "1.0.0"
+description = "A bird-of-the-day field journal: real bird photos painted as watercolors by a small program, with notes and songs."
+readme = "README.md"
+license = "CC0-1.0"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 130
+src = ["pipeline"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E731",   # small lambdas assigned to names read fine here
+    "E741",   # single-letter names (l, I) mirror the math they implement
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["common", "watercolor", "sizes", "meta", "songs", "segment", "build"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["pipeline"]

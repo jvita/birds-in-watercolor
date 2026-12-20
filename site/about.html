@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Bird of the day</title>
+<meta name="description" content="About the bird-of-the-day journal: what it is, where its photographs, songs and notes come from, how the watercolors are made without generative AI.">
+<link rel="preload" href="fonts/lba-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+main{position:fixed;inset:var(--rim);overflow-y:auto;overscroll-behavior:contain;outline:none;scrollbar-width:thin;scrollbar-color:rgb(93 94 114/.35) transparent;-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);padding:clamp(10px,2vw,24px) max(18px,3vw) 28px max(24px,3.6vw)}
+header{display:grid;grid-template-columns:48px auto 48px;justify-content:center;align-items:center;gap:0 8px;margin-bottom:clamp(8px,2vh,24px)}
+header h1{font-weight:400;font-size:clamp(26px,3.2vw,40px);line-height:1.1;margin:0;text-align:center}
+article{max-width:66ch;margin:0 auto}
+h2{font-weight:400;font-size:1.35em;line-height:1.2;margin:1.3em 0 .2em}
+p{margin:0 0 .7em}
+.lead{font-size:1.08em}
+.muted{color:var(--sepia)}
+.support{margin:0 0 1em;font-size:.92em;color:var(--sepia)}
+.steps{list-style:none;padding:0;margin:clamp(10px,2vh,22px) auto clamp(10px,2vh,20px);max-width:1500px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px clamp(10px,2vw,28px)}
+.steps img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.steps p{margin:-.2em 0 0;font-size:.82em;line-height:1.3;text-align:center;color:var(--sepia)}
+.steps .no{color:var(--ink)}
+.credit{font-size:.85em}
+@media (max-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){body{font-size:19px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main>#pagenav{top:clamp(4px,1vw,12px);right:clamp(6px,1.4vw,18px)}</style>
+</head>
+<body>
+<div class="sheet" aria-hidden="true"><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="deckle" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="w"/><feGaussianBlur in="w" stdDeviation=".6" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="table" tableValues="0 .38 .72 .86 .92"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="d"/><feComposite in="s" in2="d" operator="in"/></filter>
+</svg>
+<main tabindex="-1">
+<nav id="pagenav" class="ink" aria-label="Site">
+ <a href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 11.6C6 9 9 6.3 12.1 3.5c3 2.7 5.9 5.3 8.9 7.9"/><path d="M5.7 9.6c.2 3.7.1 7.3 0 11 4.2.2 8.4.1 12.7 0-.1-3.7-.2-7.4 0-11.2"/><path d="M12.2 11.1c1.3 0 2.1 1 2 2.1-.1 1.2-1 2-2.2 2-1.1-.1-2-1-1.9-2.2.1-1.1.9-1.9 2.1-1.9z"/><path d="M11.9 17.6c0 .5.1.9 0 1.3"/></svg></a>
+ <a href="journal.html" aria-label="Today's birds" title="Today's birds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.3c4-.2 8-.1 12 0 .2 5.8.1 11.6 0 17.4-4 .2-8 .1-12 0-.2-5.8-.1-11.6 0-17.4z"/><path d="M8.6 3.5c.1 5.7.1 11.4 0 17.1"/><path d="M15.6 3.4c.1 5.8.1 11.5-.1 17.3"/></svg></a>
+ <a href="about.html" aria-label="About this journal" title="About this journal" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 8.6c.1-2.7 1.9-4.6 4-4.6 2.3 0 4 1.7 3.8 3.9-.2 2.3-2.5 2.9-3.6 4.5-.6.9-.7 2-.7 3.3"/><path class="fill" d="M11.9 18.4c.7-.1 1.2.4 1.2 1s-.5 1.1-1.1 1.1c-.7 0-1.2-.4-1.2-1.1 0-.6.5-1 1.1-1z"/></svg></a>
+</nav>
+<header>
+ <span></span>
+ <h1 class="ink">About this journal</h1>
+ <span></span>
+</header>
+<article class="ink">
+<p class="support">To support this project, please donate to <a
+   href="https://donate.wikimedia.org/">Wikipedia</a>, <a
+   href="https://www.inaturalist.org/donate">iNaturalist</a>, and the <a href="https://www.audubon.org/donate">National Audubon Society</a>.</p>
+<p class="lead">Every day this journal opens on three birds, one for the
+morning, one for the afternoon and one for the evening. Each bird has a
+watercolor painting, a few notes, and a recording of its song.</p>
+<h2>The paintings</h2>
+<p>Each painting starts from a real photograph that its photographer has shared
+under an open license, found through Wikipedia, Wikimedia Commons, and iNaturalist.</p>
+<p>The bird and its perch are cut out of the photo, and then a small program
+paints them in a way to mimic the style of a watercolor illustration from a
+field-guide plate. Here is a step-by-step example of this process:</p>
+</article>
+<ol class="steps" aria-label="How a painting is made, in ten steps">
+<li><img width="540" height="540" decoding="async" src="how/1.webp"
+    alt="Photograph of a male painted bunting singing on a thorny branch"
+   ><p class="ink"><span class="no">1.</span> The original
+    photograph. In this example, by <a href="https://commons.wikimedia.org/wiki/File:Male_Painted_Bunting_Singing.jpg">Dakota L.</a> <span class="lic">(CC BY 4.0)</span></p></li>
+<li><img width="540" height="540" decoding="async" src="how/2.webp" alt="The
+                same bunting and branch cut out of the photo"><p
+                                                              class="ink"><span
+                                                              class="no">2.</span>
+                                                              The bird and its
+                                                          perch are cut out of
+                                                          the photo</p></li>
+<li><img width="540" height="540" decoding="async" src="how/3.webp" alt="The bunting simplified into flat patches of color"><p class="ink"><span class="no">3.</span> Its colors are simplified into big, flat shapes</p></li>
+<li><img width="540" height="540" decoding="async" src="how/4.webp" alt="A gray
+    three-tone value study of the bunting"><p class="ink"><span
+                                                             class="no">4.</span>
+    A filter to map where the lights, mid-tones and darks go</p></li>
+<li><img width="540" height="540" decoding="async" src="how/5.webp" alt="A pale, soft wash of color in the shape of the bunting"><p class="ink"><span class="no">5.</span> A light wash over the whole bird</p></li>
+<li><img width="540" height="540" decoding="async" src="how/6.webp" alt="The
+                bunting with a second, mid-tone glaze"><p
+                                                       class="ink"><span
+                                                       class="no">6.</span> A
+                                                   mid-tone glaze over the
+                                                   middle and dark regions</p></li>
+<li><img width="540" height="540" decoding="async" src="how/7.webp" alt="The
+    bunting with a third, dark glaze"><p class="ink"><span
+                                                        class="no">7.</span> A
+                                                    dark glaze over the darkest
+    regions</p></li>
+<li><img width="540" height="540" decoding="async" src="how/8.webp" alt="The finished bird, with its eye and white highlights"><p class="ink"><span class="no">8.</span> The whites lifted, light and shade, the eye, softened edges and the grain of the paper</p></li>
+<li><img width="540" height="540" decoding="async" src="how/9.webp" alt="The bird with a pale wash for its branch"><p class="ink"><span class="no">9.</span> A pale wash for the perch, fading away from the bird</p></li>
+<li><img width="540" height="540" decoding="async" src="how/10.webp" alt="The finished watercolor of the painted bunting"><p class="ink"><span class="no">10.</span> Loose washes and a few spatters around it</p></li>
+</ol>
+<article class="ink">
+<h2>The songs</h2>
+<p>The recordings come from iNaturalist, where people upload the birds they have
+heard, and other people confirm what they are. Only recordings that are free to
+share were used. For each bird, several recordings were checked for a clean
+stretch of up to 22 seconds.</p>
+<h2>The notes</h2>
+<p>The words about each bird are the opening paragraph of its English Wikipedia article, word for word. The length, wingspan and weight are copied from sentences in the same article. The conservation status comes from Wikidata, and the family names from iNaturalist.</p>
+<h2>On the use of AI</h2>
+<p>No painting, word or sound in the journal was made by generative AI. Two
+kinds of models were used behind the scenes, running on a local GPU, and only as tools for checking and
+cutting. Image-segmentation models (<a href="https://arxiv.org/abs/2401.03407">BiRefNet</a> and <a href="https://arxiv.org/abs/2406.09414">Depth
+Anything V2</a>) find the outline of the bird and its perch in each photo, and
+<a href="https://doi.org/10.1016/j.ecoinf.2021.101236">BirdNET</a> listens to the recordings to find where the bird is singing and where
+there is noise.</p>
+<p>The one place generative AI (Claude) was used in this project was for
+writing the code. It is the opinion of the developer that while commercial AI models are
+ethically problematic for their own reasons, their negative effects can be mitigated by
+treating their outputs as a shared resource. The models were only made
+possible by building on the work of our entire society, and therefore anything
+produced by those models is rightly the property of our society as well. To that
+end, all code for this project is freely available on <a href="https://github.com/jvita/birds-in-watercolor">GitHub</a> and no donations to
+the developer will ever be requested or accepted.</p>
+<h2>Credits</h2>
+<p>Every page names the photographer, the recordist and the Wikipedia article,
+and gives the license under which each is shared. Their names link to the original work. The handwriting is La Belle Aurore by <a href="https://kimberlygeswein.com/">Kimberly Geswein</a>, under the SIL Open Font License.</p>
+<p class="muted"><a href="journal.html">Back to today's birds</a></p>
+</article>
+</main>
+<script src="paper.js"></script>
+<script>
+{
+document.querySelector('main').focus({preventScroll:true});  // so arrow keys and space scroll the page
+}
+</script>
+</body>
+</html>

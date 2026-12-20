@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bird of the day</title>
+<meta name="description" content="A bird-of-the-day journal with three birds a day (morning, afternoon, evening) drawn from a collection of well over a thousand species worldwide. Each bird appears as a watercolor field-guide painting made algorithmically from a real photograph, with notes in fountain-pen handwriting from Wikipedia on its size, family and status, and a recording of its song that loops softly, with credits for the photographer and recordist. Styled as a page torn from a naturalist's notebook. Browse days with the arrows.">
+<link rel="preload" href="fonts/lba-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+.sheet{position:absolute}   /* this page scrolls as a whole, so the paper scrolls with it */
+html,body{margin:0}
+main{max-width:1800px;margin:0 auto;padding:calc(var(--rim) + clamp(10px,2vw,24px)) calc(var(--rim) + max(18px,3vw)) calc(var(--rim) + 28px) calc(var(--rim) + max(24px,3.6vw))}
+header{display:grid;grid-template-columns:48px auto 48px;justify-content:center;align-items:center;gap:0 8px}
+header h2{font-weight:400;font-size:clamp(22px,2.6vw,32px);line-height:1.1;margin:0;text-align:center}
+.nav{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.nav svg{width:30px;height:20px}
+.sub{grid-column:1/-1;justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 4px;font-size:19px;line-height:1.2;color:var(--sepia)}
+.sub button{padding:4px 6px;color:var(--sepia)}
+.sub button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.sub .dot{opacity:.6}
+#today{margin-left:14px}
+#today[hidden]{display:inline;visibility:hidden}
+.plate{display:grid;grid-template-columns:minmax(0,1fr);gap:8px clamp(20px,3vw,48px);align-items:center}
+.paint{margin:0;display:flex;justify-content:center}
+.paint>img{display:block;width:min(100%,78vh);aspect-ratio:1;object-fit:contain}
+.notes{font-size:var(--fs,21px);min-height:var(--nh,0)}
+h1{font-weight:400;font-size:2.15em;line-height:1.15;margin:0}
+.sci{margin:.15em 0 0;font-size:.95em;color:var(--sepia)}
+.sci i{font-style:normal;color:var(--ink)}
+svg.rule{display:block;width:100%;height:14px;margin:.4em 0 .3em;overflow:visible}
+svg.rule path{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;opacity:.55}
+#summary{margin:0 0 .5em;max-width:62ch}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 .6em;margin:0 0 .4em}
+dt{color:var(--sepia)}dd{margin:0}
+#song{display:inline-grid;vertical-align:-.05em;width:44px;height:44px;margin:0 0 0 .1em;place-items:center;border-radius:50%;color:var(--ink);opacity:.8}
+#song:hover{opacity:1}
+.nw{white-space:nowrap}
+#song svg{width:24px;height:28px;overflow:visible}
+#song .slash{display:none}
+#song[aria-pressed=false] .slash{display:inline}
+#song[aria-pressed=false]{opacity:.55}
+#song.wait{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.95}}
+@media (prefers-reduced-motion:reduce){#song.wait{animation:none}}
+.credits{margin-top:16px;font-size:17px;line-height:1.35;color:var(--sepia);display:grid;grid-template-columns:minmax(0,1fr);gap:4px 28px}
+.credits{min-height:var(--ch,0)}
+.credits p{margin:0}
+.msg{text-align:center;padding:80px 0}
+/* landscape screens with room: the whole page fits in the window, painting as large as it can be */
+@media (min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5){
+ html,body{height:100%;min-height:0}
+ main{height:100%;display:flex;flex-direction:column;padding-bottom:calc(var(--rim) + clamp(10px,1.8vh,22px))}
+ #app{flex:1;min-height:0;display:flex;flex-direction:column}
+ .plate{flex:1;min-height:0;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr)}
+ .paint{height:100%;min-height:0}
+ .paint>img{width:100%;height:100%}
+ .notes{min-height:0;align-self:center}
+ .credits{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(6px,1.5vh,16px)}
+}</style>
+</head>
+<body>
+<div class="sheet" aria-hidden="true"><i></i></div>
+<nav id="pagenav" class="ink" aria-label="Site">
+ <a href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 11.6C6 9 9 6.3 12.1 3.5c3 2.7 5.9 5.3 8.9 7.9"/><path d="M5.7 9.6c.2 3.7.1 7.3 0 11 4.2.2 8.4.1 12.7 0-.1-3.7-.2-7.4 0-11.2"/><path d="M12.2 11.1c1.3 0 2.1 1 2 2.1-.1 1.2-1 2-2.2 2-1.1-.1-2-1-1.9-2.2.1-1.1.9-1.9 2.1-1.9z"/><path d="M11.9 17.6c0 .5.1.9 0 1.3"/></svg></a>
+ <a href="journal.html" aria-label="Today's birds" title="Today's birds" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.3c4-.2 8-.1 12 0 .2 5.8.1 11.6 0 17.4-4 .2-8 .1-12 0-.2-5.8-.1-11.6 0-17.4z"/><path d="M8.6 3.5c.1 5.7.1 11.4 0 17.1"/><path d="M15.6 3.4c.1 5.8.1 11.5-.1 17.3"/></svg></a>
+ <a href="about.html" aria-label="About this journal" title="About this journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 8.6c.1-2.7 1.9-4.6 4-4.6 2.3 0 4 1.7 3.8 3.9-.2 2.3-2.5 2.9-3.6 4.5-.6.9-.7 2-.7 3.3"/><path class="fill" d="M11.9 18.4c.7-.1 1.2.4 1.2 1s-.5 1.1-1.1 1.1c-.7 0-1.2-.4-1.2-1.1 0-.6.5-1 1.1-1z"/></svg></a>
+</nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="deckle" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="w"/><feGaussianBlur in="w" stdDeviation=".6" result="b"/><feComponentTransfer in="b" result="s"><feFuncA type="table" tableValues="0 .38 .72 .86 .92"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.38" result="d"/><feComposite in="s" in2="d" operator="in"/></filter>
+</svg>
+<main>
+<header>
+ <button class="nav" id="prev" aria-label="Previous day"><svg viewBox="0 0 30 20" class="ink"><path d="M28 10.5C20 9.6 11 10.4 3 10M9 3.5C7 6 5 8 2.6 10c2.2 1.8 4.4 4 6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+ <h2 id="date" class="ink">Today</h2>
+ <button class="nav" id="next" aria-label="Next day"><svg viewBox="0 0 30 20" class="ink"><path d="M2 10.5C10 9.6 19 10.4 27 10M21 3.5c2 2.5 4 4.5 6.4 6.5-2.2 1.8-4.4 4-6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+ <div class="sub ink"><span id="slots" role="group" aria-label="Time of day"><button data-s="0">morning</button><span class="dot">·</span><button data-s="1">afternoon</button><span class="dot">·</span><button data-s="2">evening</button></span><button id="today" hidden>back to today</button></div>
+</header>
+<div id="app"><p class="msg ink">Opening the journal…</p></div>
+</main>
+<audio id="au" preload="none"></audio>
+<script src="paper.js"></script>
+<script>
+{
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rng=s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6d2b79f5|0,((s^s>>>13)>>>0)/4294967296));
+const DAY=864e5;
+const dayNum=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY);
+const fromNum=n=>{const u=new Date(n*DAY);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate())};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pretty=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const today=dayNum(new Date());
+let birds=[],probe=[],cur=today,waiting=false;
+// three birds a day, one for each part of it; consecutive days walk through the whole list, so no
+// bird comes round again for a year as long as there are at least 1,095 of them
+const nowSlot=()=>{const h=new Date().getHours();return h<12?0:h<17?1:2};
+let slot=nowSlot();
+const pick=(d,s)=>{const n=birds.length,i=d*3+s;return birds[((i%n)+n)%n]};
+
+// hand-drawn line: a wobbly stroke, the same for the same seed
+const wobble=(w,seed,y=7)=>{const r=rng(seed);let d=`M${2+r()*4} ${y+r()*2-1}`;const n=7;for(let i=1;i<=n;i++){const x=w*i/n-(i==n?3+r()*6:0);d+=` Q${x-w/n/2} ${y+(r()-.5)*3.2} ${x} ${y+(r()-.5)*1.6}`}return d};
+
+const fact=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
+const notes=(b,seed)=>{const s=b.song;return `
+  <h1 class="ink">${esc(b.name.replace(/\S+$/,''))}<span class="nw">${esc(b.name.match(/\S+$/)[0])}<button id="song" aria-pressed="true" aria-label="Mute the song" title="Its song, recorded in ${esc(s.place)}"><svg viewBox="0 0 24 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 21.2V3.6c3 1.4 6.6 2.6 7.6 6.6"/><path d="M10.2 21.4c-.4 2.6-3.6 4-6 3.2-1.8-.7-1.2-2.8.8-3.7 1.9-.9 4.3-.6 5.2.5z" fill="currentColor"/><path class="slash" d="M2.4 4.4c6.4 6.2 12.6 12.8 19 19.6"/></g></svg></button></span></h1>
+  <p class="sci ink"><i>${esc(b.sci)}</i> · ${esc(b.familyName)} (${esc(b.family)})</p>
+  <svg class="rule" aria-hidden="true"><path d=""/></svg>
+  <div class="ink"><p id="summary">${esc(b.summary)}</p>
+  <dl>${fact('Length',b.length)}${fact('Wingspan',b.wingspan)}${fact('Weight',b.weight)}${fact('Status',b.status)}</dl></div>
+`};
+const credits=b=>{const p=b.photo,s=b.song;return `
+  <p>Original photograph: <a href="${esc(p.page)}">${esc(p.by)}</a> <span class="lic">(${esc(p.license)})</span></p>
+  <p>Audio: <a href="${esc(s.obs)}">${esc(s.by)}</a> <span class="lic">(${esc(s.license)})</span></p>
+  <p>Notes: <a href="${esc(b.wiki)}">Wikipedia</a> <span class="lic">(CC BY-SA 4.0)</span></p>
+`};
+function render(){
+ const b=pick(cur,slot),d=fromNum(cur),seed=cur*21+slot*7+3;
+ $('date').textContent=pretty(d);
+ $('today').hidden=cur===today;
+ for(const x of document.querySelectorAll('#slots button'))x.setAttribute('aria-pressed',+x.dataset.s===slot);
+ $('app').innerHTML=`<div class="plate">
+ <figure class="paint"><img id="pic" alt="Watercolor painting of a ${esc(b.name.toLowerCase())}"></figure>
+ <div class="notes">${notes(b,seed)} </div></div>
+ <div class="credits ink">
+${credits(b)}
+ </div>`;
+ const rule=document.querySelector('svg.rule');rule.querySelector('path').setAttribute('d',wobble(rule.clientWidth||400,seed));
+ au.pause();master=0;au.removeAttribute('src');
+ $('song').onclick=e=>{e.stopPropagation();if(target){setMuted(true);stop()}else{setMuted(false);start()}};
+ fit();
+ $('pic').src=`i/${b.id}.webp`;au.src=`s/${b.id}.mp3`;if(muted){waiting=false;label()}else start();
+ location.hash=cur===today&&slot===nowSlot()?'':`${iso(d)}/${slot+1}`;
+ if(!location.hash)history.replaceState(null,'',location.pathname+location.search);
+}
+// The song loops, fading in at the start of each pass and out at the end. It starts as the day
+// opens; browsers allow sound only after a tap or key, so on a fresh visit it starts with the
+// first touch anywhere on the page. Volume goes through a gain node because iPhones ignore audio.volume.
+const au=$('au');au.loop=true;
+const FADE=2.2;
+let ctx=null,gain=null,master=0,target=0,raf=0;
+// a muted song stays muted from bird to bird, and on the next visit
+let muted=false;try{muted=localStorage.getItem('aviary-muted')==='1'}catch(e){}
+const setMuted=m=>{muted=m;try{localStorage.setItem('aviary-muted',m?'1':'0')}catch(e){}};
+const label=()=>{const p=$('song');if(!p)return;const on=!!target&&!waiting;
+ p.setAttribute('aria-pressed',on);p.classList.toggle('wait',waiting);
+ p.setAttribute('aria-label',on?'Mute the song':'Play the song')};
+function ensure(){const AC=window.AudioContext||window.webkitAudioContext;if(ctx||!AC)return;
+ try{ctx=new AC();gain=ctx.createGain();gain.gain.value=0;ctx.createMediaElementSource(au).connect(gain).connect(ctx.destination)}catch(e){ctx=gain=null}}
+function env(){const d=au.duration||0,t=au.currentTime,f=Math.min(FADE,d/4||FADE);
+ const e=d?Math.max(0,Math.min(1,t/f,(d-t)/f)):0;
+ master+=(target-master)*.06;if(Math.abs(target-master)<.01)master=target;
+ const v=e*master;if(gain)gain.gain.value=v;else au.volume=v;
+ if(!target&&!master&&!au.paused)au.pause();
+ raf=!au.paused?requestAnimationFrame(env):0}
+const run=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(env)};
+function start(){ensure();target=1;label();
+ au.play().then(()=>ctx&&ctx.state!=='running'?Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,400))]):0)
+ .then(()=>{if(ctx&&ctx.state!=='running')throw 0;waiting=false;label();run()})
+ .catch(()=>{au.pause();target=0;waiting=true;label()})}
+function stop(){target=0;label();run()}
+const wake=e=>{if(waiting&&!muted&&!e.target.closest('#song,#prev,#next,#today,#slots,a'))start()};
+addEventListener('pointerdown',wake);addEventListener('keydown',wake);
+const WIDE=matchMedia('(min-width:900px) and (min-height:540px) and (min-aspect-ratio:6/5)');
+function fit(){const col=document.querySelector('.notes');if(!col||!birds.length)return;
+ const root=document.documentElement.style,pr=document.createElement('div');
+ pr.className='notes';pr.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${col.clientWidth}px;min-height:0`;
+ document.body.appendChild(pr);
+ const tallest=fs=>{pr.style.fontSize=fs+'px';let h=0;for(const b of probe){pr.innerHTML=notes(b,1);h=Math.max(h,pr.offsetHeight)}return h};
+ if(WIDE.matches){const room=document.querySelector('.plate').clientHeight;let lo=13,hi=25;
+  while(hi-lo>.25){const m=(lo+hi)/2;if(tallest(m)<=room)lo=m;else hi=m}
+  root.setProperty('--fs',lo+'px');root.setProperty('--nh','0px')}
+ else{const fs=innerWidth<500?19:21;root.setProperty('--fs',fs+'px');root.setProperty('--nh',tallest(fs)+'px')}
+ const cr=document.querySelector('.credits');pr.className='credits';pr.style.width=cr.clientWidth+'px';pr.style.fontSize='';
+ let ch=0;for(const b of cprobe){pr.innerHTML=credits(b);ch=Math.max(ch,pr.offsetHeight)}root.setProperty('--ch',ch+'px');
+ pr.remove();
+ const rule=document.querySelector('svg.rule');if(rule)rule.querySelector('path').setAttribute('d',wobble(rule.clientWidth||400,cur*21+slot*7+3))}
+const sizer=new ResizeObserver(()=>fit());sizer.observe(document.body);
+document.fonts?.ready.then(fit);
+const go=(n,s=slot)=>{cur=n;slot=s;render()};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('today').onclick=()=>go(today,nowSlot());
+for(const x of document.querySelectorAll('#slots button'))x.onclick=()=>go(cur,+x.dataset.s);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
+const fromHash=()=>{const m=location.hash.match(/^#(\d{4})-(\d\d)-(\d\d)(?:\/([123]))?$/);
+ return m?[dayNum(new Date(+m[1],m[2]-1,+m[3])),m[4]?m[4]-1:0]:[today,nowSlot()]};
+addEventListener('hashchange',()=>{const [n,s]=fromHash();if(n!==cur||s!==slot)go(n,s)});
+// the text is fitted to the longest entries only (measuring all of them would take seconds)
+let cprobe=[];
+const len=b=>b.name.length*3+b.sci.length+b.familyName.length+b.family.length+b.summary.length+[b.length,b.wingspan,b.weight,b.status].join('').length;
+const clen=b=>b.photo.by.length+b.photo.license.length+b.song.by.length+b.song.license.length;
+fetch('data.json').then(r=>r.json()).then(d=>{birds=d;probe=[...d].sort((a,b)=>len(b)-len(a)).slice(0,12);
+ cprobe=[...d].sort((a,b)=>clen(b)-clen(a)).slice(0,12);[cur,slot]=fromHash();render()}).catch(()=>{$('app').innerHTML='<p class="msg ink">The journal could not be opened.</p>'});
+}
+</script>
+</body>
+</html>

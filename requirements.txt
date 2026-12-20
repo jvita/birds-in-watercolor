@@ -1,0 +1,22 @@
+# The pipeline (Python 3.10+). The site itself needs none of this: it is plain static files.
+# Versions are the ones the published collection was made with; the painter's output is
+# reproducible byte for byte with them.
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+scikit-image==0.26.0
+scipy==1.18.1
+pillow==13.0.0
+pandas==3.1.2
+# segmentation (segment.py, extra.py): BiRefNet and Depth Anything V2, on a CUDA GPU
+torch==2.11.0
+torchvision==0.26.0
+transformers==5.27.1
+timm==1.0.32
+kornia==0.9.2
+einops==0.8.2
+# song screening (songs.py, resong.py)
+birdnet==1.7.0
+silero-vad==6.3
+# development
+pytest==9.2.0
+ruff==0.17.8

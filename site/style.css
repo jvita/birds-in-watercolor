@@ -1,0 +1,37 @@
+/* Shared by every page: the handwriting, the colors, the notebook page and the ink.
+   Each page adds its own layout in a <style> block, and carries the two SVG filters the CSS refers
+   to (#deckle for the page's torn edge, #ink for the fountain-pen look): a filter must be in the
+   same document as the element it is applied to. */
+@font-face{font-family:'La Belle Aurore';font-display:swap;src:url(fonts/lba-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'La Belle Aurore';font-display:swap;src:url(fonts/lba-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light;--paper:#f2e8d2;--ink:#323750;--sepia:#5d5e72}
+*{box-sizing:border-box;min-width:0}
+html{background:#3a2c22 radial-gradient(ellipse at 50% 30%,#4a3929,#2c2019 85%)}
+body{color:var(--ink);font:21px/1.5 "La Belle Aurore","Segoe Script","Bradley Hand",cursive;overflow-x:clip;min-height:100vh;position:relative;--rim:clamp(5px,1.1vw,14px)}
+/* the notebook page: parchment with a deckled, slightly worn edge, the pages beneath showing at the
+   fore-edge and foot, and a shadow where the page curves into the binding on the left */
+.sheet{position:fixed;inset:var(--rim);pointer-events:none;z-index:-1}
+.sheet::before,.sheet::after,.sheet i{content:"";position:absolute;inset:0;border-radius:6px 12px 12px 6px;filter:url(#deckle)}
+.sheet::before{transform:translate(4px,4px);background:#d9cbb0;box-shadow:2px 2px 0 #cbbb9c,4px 4px 0 #ddd0b6,6px 6px 0 #c4b394,8px 9px 18px rgb(0 0 0/.45)}
+.sheet i{background-color:var(--paper);
+background-image:linear-gradient(90deg,rgb(70 45 20/.30),rgb(90 60 30/.12) 1.2%,rgb(120 84 40/.05) 3.5%,transparent 7%),
+radial-gradient(ellipse at 52% 42%,transparent 58%,rgb(130 90 45/.20) 92%,rgb(110 72 35/.34)),
+radial-gradient(circle at 10% 92%,rgb(150 110 60/.13),transparent 14%),radial-gradient(circle at 94% 6%,rgb(150 110 60/.12),transparent 12%),
+radial-gradient(circle at 97% 61%,rgb(150 110 60/.08),transparent 6%),var(--grain);
+box-shadow:inset 0 0 0 1px rgb(120 84 40/.25),inset 0 0 12px rgb(120 84 40/.22)}
+.sheet::after{inset:auto;left:0;top:0;bottom:0;width:clamp(10px,1.6vw,22px);border-radius:6px 0 0 6px;filter:none;
+background:linear-gradient(90deg,rgb(40 25 12/.28),rgb(40 25 12/.10) 45%,transparent)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px dashed var(--sepia);outline-offset:3px;border-radius:6px}
+.ink{filter:url(#ink);mix-blend-mode:multiply}
+.lic{white-space:nowrap}
+
+/* the three small ink icons in the page's top corner: home (birdhouse), today's page (journal), about (?) */
+#pagenav{position:absolute;top:calc(var(--rim) + clamp(4px,1vw,12px));right:calc(var(--rim) + clamp(6px,1.4vw,18px));display:flex;gap:2px;z-index:2}
+#pagenav a{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--ink);opacity:.5;transition:opacity .2s}
+#pagenav a:hover,#pagenav a[aria-current=page]{opacity:.9}
+#pagenav svg{width:24px;height:24px;overflow:visible}
+#pagenav svg *{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#pagenav svg .fill{fill:currentColor;stroke:none}
+@media (max-width:760px){header{margin-top:42px}}
