@@ -6,3 +6,6 @@ __pycache__/
 .ruff_cache/
 *.pyc
 .DS_Store
+
+# the frame app's build output (frame/build.sh)
+/frame/out/
