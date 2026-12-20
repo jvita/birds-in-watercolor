@@ -18,8 +18,10 @@ site/
   about.html      what the journal is and how it is made
   style.css       shared look: the font, the notebook page, the ink
   paper.js        the paper's grain
+  paint.js        paints each painting in, layer by layer, as it appears
   data.json       the collection: names, notes, sizes and credits for every bird
   i/{id}.webp     paintings, by iNaturalist taxon id
+  a/{id}.webp     each painting's layers, for paint.js
   s/{id}.mp3      songs
   cover/, how/    the cover's paintings and the about page's step-by-step frames
   fonts/          La Belle Aurore (SIL Open Font License)
@@ -45,6 +47,7 @@ collection, not to run the site. Each step is resumable and caches what it downl
 | 2 | `meta.py` | Names, Wikipedia's opening paragraph, sizes (`sizes.py`), status, candidate photos |
 | 3 | `segment.py` | Picks a usable photo and cuts out the bird and perch (BiRefNet, Depth Anything V2; GPU) |
 | 4 | `paint.py` | Paints each bird (`watercolor.py`) and makes the paper transparent |
+| 4b | `anim.py` | Maps each painting's layers, so the site can paint it in (no GPU) |
 | 5 | `songs.py` | Picks a clean song excerpt for each bird, screened with BirdNET |
 | 6 | `build.py` | Writes `site/data.json`, `site/i/` and `site/s/` |
 
@@ -53,7 +56,8 @@ Occasional tools:
 - `resong.py INAT_ID:BAD_SOUND_ID`: replace a song that someone heard a problem in. It adds a
   speech check (Silero VAD) and never reuses the bad recording. Afterwards, run `build.py`.
 - `extra.py INAT_ID WIKIPEDIA_TITLE`: paint a bird that isn't in the collection, such as the cover's gannets.
-- `cover.py`: the cover's paintings (`site/cover/`). It prints the photo credits for `index.html`.
+- `cover.py`: the cover's paintings (`site/cover/`) and their maps from `anim.py`. It prints the photo
+  credits for `index.html`.
 - `stages.py painted_bunting`: the about page's ten frames (`site/how/`).
 - `watercolor.py FOLDER SLUG SEED OUT.jpg`: paint one bird from its photo and mattes.
 

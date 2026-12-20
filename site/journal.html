@@ -94,6 +94,7 @@ dt{color:var(--sepia)}dd{margin:0}
 </main>
 <audio id="au" preload="none"></audio>
 <script src="paper.js"></script>
+<script src="paint.js"></script>
 <script>
 {
 
@@ -134,7 +135,9 @@ let view='paint';
 function show(){const st=$('stage'),v=$('view');v.dataset.view=view;
  v.setAttribute('aria-label',view==='paint'?'Show the notes':'Show the painting');v.title=view==='paint'?'Notes':'Painting';
  if(st){st.dataset.view=view;fit()}}
-$('view').onclick=()=>{view=view==='paint'?'notes':'paint';show()};
+$('view').onclick=()=>{view=view==='paint'?'notes':'paint';skip();show()};
+// each bird is painted in as it appears, layer by layer; a tap on it skips to the finished painting
+let skip=()=>{};
 function render(){
  const b=pick(cur,slot),d=fromNum(cur);
  $('date').textContent=pretty(d);
@@ -147,7 +150,8 @@ function render(){
  $('song').title=`Its song, recorded in ${b.song.place}`;
  au.pause();master=0;au.removeAttribute('src');
  show();
- $('pic').src=`i/${b.id}.webp`;au.src=`s/${b.id}.mp3`;if(muted){waiting=false;label()}else start();
+ skip();$('pic').src=`i/${b.id}.webp`;skip=view==='paint'&&paintIn($('pic'),`a/${b.id}.webp`)||(()=>{});
+ $('stage').addEventListener('click',()=>skip());au.src=`s/${b.id}.mp3`;if(muted){waiting=false;label()}else start();
  location.hash=cur===today&&slot===nowSlot()?'':`${iso(d)}/${slot+1}`;
  if(!location.hash)history.replaceState(null,'',location.pathname+location.search);
 }

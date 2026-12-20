@@ -8,8 +8,11 @@
 <script>
 // an old link to a day (index.html#2027-05-20/3) goes straight to that page of the journal
 if(/^#\d{4}-\d\d-\d\d/.test(location.hash))location.replace('journal.html'+location.hash);
+// the paintings are painted in (paint.js): the first one waits, unseen, for its turn
+if(window.WebGLRenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('paints');
 </script>
 <link rel="preload" href="cover/brown_creeper.webp" as="image">
+<link rel="preload" href="cover/brown_creeper-map.webp" as="image">
 <link rel="preload" href="fonts/lba-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -22,6 +25,10 @@ main{position:fixed;inset:var(--rim);overflow-y:auto;overscroll-behavior:contain
 .show{position:relative;display:block;flex:1 1 auto;min-height:180px;width:min(100%,980px)}
 .show img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:0;transition:opacity 1.8s ease}
 .show img.on{opacity:1}
+/* when the paintings are painted in, the one going fades quickly, and the one coming is painted over it */
+.paints .show img{transition-duration:.7s}
+.paints .show img.on{transition:none}
+.paints .show img.first{visibility:hidden}
 .dots{flex:none;display:flex;justify-content:center}
 .dots button{width:36px;height:44px;display:grid;place-items:center}
 /* each dot a little ring drawn with the pen, none quite like the next; the painting shown gets a dab of ink */
@@ -48,7 +55,7 @@ main{position:fixed;inset:var(--rim);overflow-y:auto;overscroll-behavior:contain
 <h1 class="title ink">Bird of the day</h1>
 <p class="sub ink">a field journal of watercolor illustrations</p>
 <a class="show" href="journal.html" aria-label="Open the journal">
- <img class="on" src="cover/brown_creeper.webp" width="877" height="889" alt="Watercolor painting of a brown creeper">
+ <img class="on first" src="cover/brown_creeper.webp" width="877" height="889" alt="Watercolor painting of a brown creeper">
  <img src="cover/northern_gannet.webp" width="900" height="722" alt="Watercolor painting of a pair of northern gannets" aria-hidden="true">
  <img src="cover/common_loon.webp" width="900" height="474" alt="Watercolor painting of a common loon" aria-hidden="true">
  <img src="cover/groove_billed_ani.webp" width="741" height="900" alt="Watercolor painting of a groove-billed ani" aria-hidden="true">
@@ -65,6 +72,7 @@ main{position:fixed;inset:var(--rim);overflow-y:auto;overscroll-behavior:contain
 </p>
 </main>
 <script src="paper.js"></script>
+<script src="paint.js"></script>
 <script>
 {
 document.querySelector('main').focus({preventScroll:true});
@@ -72,8 +80,9 @@ document.querySelector('main').focus({preventScroll:true});
 // on them, while the tab is hidden, and (for anyone who asks for less motion) unless a dot is chosen.
 const imgs=[...document.querySelectorAll('.show img')],dots=[...document.querySelectorAll('.dots button')];
 const creds=[...document.querySelectorAll('.cred>span')],still=matchMedia('(prefers-reduced-motion: reduce)');
-let at=0,timer=0;
-const show=n=>{at=(n+imgs.length)%imgs.length;
+let at=0,timer=0,skip=null;
+const paint=(im,delay)=>{if(skip)skip();skip=paintIn(im,im.getAttribute('src').replace('.webp','-map.webp'),{delay})};
+const show=n=>{if(n===at)return;at=(n+imgs.length)%imgs.length;paint(imgs[at],350);
  imgs.forEach((im,k)=>{im.classList.toggle('on',k===at);im.toggleAttribute('aria-hidden',k!==at)});
  creds.forEach((c,k)=>c.hidden=k!==at);dots.forEach((d,k)=>d.setAttribute('aria-pressed',k===at))};
 const wait=()=>{clearTimeout(timer);if(!still.matches&&!document.hidden)timer=setTimeout(()=>{show(at+1);wait()},7000)};
@@ -81,6 +90,7 @@ dots.forEach((d,k)=>d.onclick=()=>{show(k);wait()});
 const box=document.querySelector('.show');
 box.addEventListener('pointerenter',()=>clearTimeout(timer));box.addEventListener('pointerleave',wait);
 document.addEventListener('visibilitychange',wait);still.addEventListener('change',wait);
+paint(imgs[0],150);imgs[0].classList.remove('first');
 wait();
 }
 </script>

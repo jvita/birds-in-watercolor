@@ -23,9 +23,13 @@ PAPER = np.array([0.972, 0.961, 0.933], F32)       # warm cold-press white (sRGB
 TARGET = 760                                       # the bird's size in pixels while painting
 
 
+# birds painted before slugify kept accented letters: their seeds come from the slugs they had then
+OLD_SLUGS = {'kaka': 'k_k', 'north_island_kokako': 'north_island_k_kako'}
+
+
 def seed_for(slug):
     """Each bird's paint is the same on every run: its random choices are seeded by its name."""
-    return zlib.crc32(slug.encode()) % 100000
+    return zlib.crc32(OLD_SLUGS.get(slug, slug).encode()) % 100000
 
 
 # ---------------------------------------------------------------- image utilities
@@ -431,10 +435,12 @@ def finish(c, Dt):
     return np.clip(out, 0, 1)
 
 
-def paint(folder, slug, seed, on_step=None):
+def paint(folder, slug, seed, on_step=None, on_parts=None):
     """The finished plate (RGB, 0-1) for the bird `slug` whose inputs are in `folder`.
     on_step(name, image, alpha=None), if given, receives the picture after each stage
-    (pipeline/stages.py uses it for the about page). It changes nothing in the painting."""
+    (pipeline/stages.py uses it for the about page). on_parts(dict), if given, receives the
+    painting's separate layers as pigment densities, plus the glaze shapes (pipeline/anim.py
+    uses them to animate the painting). Neither changes anything in the painting."""
     step = on_step or (lambda *a: None)
     rgb, ab, ap, edge_d = prepare(*load(folder, slug))
     c = Ctx(rgb, ab, seed)
@@ -485,10 +491,14 @@ def paint(folder, slug, seed, on_step=None):
     if on_step:
         step('details', finish(c, bird))
 
-    Dt = bird + perch_layer(c, ap, edge_d, strength=0.7) * (1 - 0.9 * Asil)[..., None]
+    perch = perch_layer(c, ap, edge_d, strength=0.7) * (1 - 0.9 * Asil)[..., None]
+    Dt = bird + perch
     if on_step:
         step('perch', finish(c, Dt))
-    return finish(c, Dt + surroundings(c, Z, Asil))
+    around = surroundings(c, Z, Asil)
+    if on_parts:
+        on_parts(dict(g1=g1, g2=g2, g3=g3, bird=bird, perch=perch, around=around))
+    return finish(c, Dt + around)
 
 
 # ---------------------------------------------------------------- output

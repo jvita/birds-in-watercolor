@@ -1,5 +1,6 @@
 """Step 6: write the site's collection, from every species that has a painting, a song and notes:
-site/data.json, site/i/{id}.webp (painting) and site/s/{id}.mp3 (song), by iNaturalist taxon id.
+site/data.json, site/i/{id}.webp (painting) and site/s/{id}.mp3 (song), by iNaturalist taxon id,
+and site/a/{id}.webp (the map that paints the painting in; anim.py), where there is one.
 Files of birds no longer in the collection are removed. Run it after any change upstream.
 
 The ten birds of the prototype (pipeline/originals.json) keep the photos, paintings and songs chosen
@@ -140,7 +141,7 @@ def main():
     print(len(allb), 'birds;', dict(why))
     if '--dry' in sys.argv:
         return
-    keep = {'i': set(), 's': set()}
+    keep = {'i': set(), 's': set(), 'a': set()}
     for sub in keep:
         (SITE / sub).mkdir(parents=True, exist_ok=True)
     for b in allb:
@@ -152,6 +153,10 @@ def main():
             elif not dst.exists():
                 raise SystemExit(f'missing {src} for {b["slug"]}')
             keep[sub].add(dst.name)
+        amap = work('anim') / f'{b["slug"]}.webp'        # without one, the painting just appears
+        if amap.exists():
+            sync(amap, SITE / 'a' / f'{b["id"]}.webp')
+            keep['a'].add(f'{b["id"]}.webp')
         for k in ('name', 'summary', 'familyName', 'status', 'length', 'wingspan', 'weight'):
             b[k] = american(b.get(k))
     for sub in keep:                            # files of birds no longer in the collection
