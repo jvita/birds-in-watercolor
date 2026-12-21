@@ -64,7 +64,7 @@ svg.rule path{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 .6em;margin:0}
 dt{color:var(--sepia)}dd{margin:0}
 .credits{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.4em;font-size:14px;line-height:1.5;color:var(--sepia);text-align:center}
-.credits p{margin:0}.credits .nw{white-space:nowrap}
+.credits p{margin:0}
 .msg{text-align:center;padding:80px 0}
 /* phones: smaller words so the parts of the day and both buttons share one line */
 @media (max-width:400px){#date{font-size:17.5px}}
@@ -137,7 +137,6 @@ const notes=b=>`
 const credits=b=>{const p=b.photo,s=b.song;return `
   <p>Original photograph: <a href="${esc(p.page)}">${esc(p.by)}</a> <span class="lic">(${esc(p.license)})</span></p>
   <p>Audio: <a href="${esc(s.obs)}">${esc(s.by)}</a> <span class="lic">(${esc(s.license)})</span></p>
-  <p>Notes: <a href="${esc(b.wiki)}">Wikipedia</a> <span class="lic">(CC BY-SA 4.0)</span>${b.weightFrom==='avonet'?` <span class="nw">· <a href="https://doi.org/10.1111/ele.13898" title="Weight from AVONET">AVONET</a> <span class="lic">(CC BY 4.0)</span></span>`:''}</p>
 `};
 // the painting or the notes, one at a time; the choice holds from bird to bird
 let view='paint';
