@@ -128,17 +128,13 @@ const wobble=(w,seed,y=7)=>{const r=rng(seed);let d=`M${2+r()*4} ${y+r()*2-1}`;c
 const fact=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
 const dim=(k,v)=>v?`<span><b>${k}</b> ${esc(v)}</span>`:'';
 const dims=b=>b.length||b.wingspan||b.weight?`<p class="dims ink">${dim('Length',b.length)}${dim('Wingspan',b.wingspan)}${dim('Weight',b.weight)}</p>`:'';
-// the summary is Wikipedia's: the bird's first mention in it links to the article (or, if the
-// name isn't there, the scientific name does)
-const wiki=(b,t)=>`<a href="${esc(b.wiki)}" title="From Wikipedia">${t}</a>`;
-const summary=b=>{const s=esc(b.summary),n=esc(b.name),i=s.toLowerCase().indexOf(n.toLowerCase());
- return i<0?null:s.slice(0,i)+wiki(b,s.slice(i,i+n.length))+s.slice(i+n.length)};
-const notes=b=>{const sm=summary(b);return `
-  <p class="sci ink"><i>${sm?esc(b.sci):wiki(b,esc(b.sci))}</i> · ${esc(b.familyName)} (${esc(b.family)})</p>${dims(b)}
+// the summary is Wikipedia's: the scientific name links to the article
+const notes=b=>`
+  <p class="sci ink"><a href="${esc(b.wiki)}" title="From Wikipedia"><i>${esc(b.sci)}</i></a> · ${esc(b.familyName)} (${esc(b.family)})</p>${dims(b)}
   <svg class="rule" aria-hidden="true"><path d=""/></svg>
-  <div class="ink"><p id="summary">${sm||esc(b.summary)}</p>
+  <div class="ink"><p id="summary">${esc(b.summary)}</p>
   <dl>${fact('Status',b.status)}</dl></div>
-`};
+`;
 const credits=b=>{const p=b.photo,s=b.song;return `
   <p>Original photograph: <a href="${esc(p.page)}">${esc(p.by)}</a> <span class="lic">(${esc(p.license)})</span></p>
   <p>Audio: <a href="${esc(s.obs)}">${esc(s.by)}</a> <span class="lic">(${esc(s.license)})</span></p>
