@@ -18,6 +18,7 @@ import sys
 from collections import Counter
 
 from common import INAT_LICENSE_URLS, INAT_LICENSES, ORIGINALS, PIPELINE, SITE, credit_name, license_url, short_name, work
+from sizes import metric
 
 MAXLEN = 600
 
@@ -124,7 +125,7 @@ def main():
             'slug': slug, 'name': r['name'], 'sci': r['sci'], 'family': r['family'] or '',
             'familyName': r['familyName'] or '', 'order': r['order'], 'status': (r['status'] or '').capitalize(),
             'summary': clean_summary(r['summary']), 'wiki': r['wiki'], 'inat': r['inat'],
-            'length': r['length'], 'wingspan': r['wingspan'], 'weight': r['weight'],
+            'length': r['length'], 'wingspan': r['wingspan'], 'weight': r['weight'], 'weightFrom': r.get('weightFrom'),
             'photo': {'by': credit_name(p['artist']) or 'unknown', 'license': p['license'],
                       'licurl': p.get('licurl') or license_url(p['license']), 'page': p['page']},
             'song': {'by': short_name(s['recordist']), 'license': INAT_LICENSES[s['license']],
@@ -133,8 +134,11 @@ def main():
             '_src': (img, work('song') / f'{r["inat_id"]}.mp3'),
         })
         seen_wiki.add(r['wiki'].split('#')[0])
+    by_slug = {r['slug']: r for r in meta}
     for slug in sorted(originals):              # in a fixed order, so every rebuild gives the same calendar
         b = {k: v for k, v in originals[slug].items() if k != 'seed'}
+        if slug in by_slug:                     # their sizes follow the same rules as everyone else's
+            b.update({k: by_slug[slug].get(k) for k in ('length', 'wingspan', 'weight', 'weightFrom')})
         b['_src'] = (ORIGINALS / 'img' / f'{slug}.webp', ORIGINALS / 'song' / f'{slug}.mp3')
         birds.append(b)
     allb = order(birds)
@@ -159,6 +163,8 @@ def main():
             keep['a'].add(f'{b["id"]}.webp')
         for k in ('name', 'summary', 'familyName', 'status', 'length', 'wingspan', 'weight'):
             b[k] = american(b.get(k))
+        for k, unit in (('length', 'cm'), ('wingspan', 'cm'), ('weight', 'g')):
+            b[k] = metric(b.get(k), unit)
     for sub in keep:                            # files of birds no longer in the collection
         for f in (SITE / sub).iterdir():
             if f.name not in keep[sub]:

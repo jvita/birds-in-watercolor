@@ -44,7 +44,7 @@ collection, not to run the site. Each step is resumable and caches what it downl
 | Step | Script | What it does |
 | --- | --- | --- |
 | 1 | `species.py` | Birds with openly licensed, research-grade song recordings on iNaturalist |
-| 2 | `meta.py` | Names, Wikipedia's opening paragraph, sizes (`sizes.py`), status, candidate photos |
+| 2 | `meta.py` | Names, Wikipedia's opening paragraph, sizes (`sizes.py`; weights the article lacks from AVONET, `avonet.py`), status, candidate photos |
 | 3 | `segment.py` | Picks a usable photo and cuts out the bird and perch (BiRefNet, Depth Anything V2; GPU) |
 | 4 | `paint.py` | Paints each bird (`watercolor.py`) and makes the paper transparent |
 | 4b | `anim.py` | Maps each painting's layers, so the site can paint it in (no GPU) |

@@ -4,12 +4,13 @@ Candidates: work/species_inat.json entries that BirdNET knows (scientific name, 
 have at least 2 permissively licensed research-grade sound observations.
 Sources: iNaturalist taxa (names, order, family, licensed taxon photos), English Wikipedia (opening
 paragraph, lead image, full text for size figures), Wikimedia Commons (photo author and license),
-Wikidata (IUCN status). Writes work/meta.json: a list of records (see rec below).
+Wikidata (IUCN status), AVONET (body mass where the article gives none). Writes work/meta.json: a list of records (see rec below).
 """
 import json
 import re
 import urllib.parse
 
+import avonet
 from common import BIRDNET_LABELS, chunks, commons_photo, inat_photo, slugify, work
 from common import get_json as get
 from sizes import sizes, wikitext_to_text
@@ -148,6 +149,11 @@ def main():
         photos = [ph for ph in [fi and commons_photo(fi, 'wikipedia')] +
                   [inat_photo(tp['photo']) for tp in t.get('taxon_photos', [])] if ph]
         qid = p.get('pageprops', {}).get('wikibase_item')
+        sz = sizes(full.get(p['pageid'], ''))
+        # an article that gives no weight leaves it to AVONET's measured mean, credited on the about page
+        aw = None if sz['weight'] else avonet.weight(t['name'], fam.get('name'), anc.get('order', {}).get('name'))
+        if aw:
+            sz['weight'] = aw
         recs.append({
             'slug': slug, 'inat_id': c['inat_id'], 'name': name, 'sci': t['name'], 'birdnet': c['birdnet'],
             'n_sounds': c['n_sounds'], 'inat_obs': t.get('observations_count', 0),
@@ -156,7 +162,7 @@ def main():
             'status': labs.get(status_q.get(qid, ''), ''), 'summary': summary,
             'wiki': p.get('fullurl') or 'https://en.wikipedia.org/wiki/' + urllib.parse.quote(p['title'].replace(' ', '_')),
             'inat': f'https://www.inaturalist.org/taxa/{c["inat_id"]}',
-            **sizes(full.get(p['pageid'], '')), 'photos': photos,
+            **sz, 'weightFrom': 'avonet' if aw else ('wikipedia' if sz['weight'] else None), 'photos': photos,
         })
     work('meta.json').write_text(json.dumps(recs, indent=0, ensure_ascii=False))
     print('skipped (article not about the species)', skipped)

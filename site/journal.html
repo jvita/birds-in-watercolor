@@ -55,13 +55,16 @@ h1{font-weight:400;font-size:clamp(28px,3.4vw,44px);line-height:1.3;margin:0;tex
 .stage[data-view=paint] .notes,.stage[data-view=notes] .paint{display:none}
 .sci{margin:0;font-size:.95em;line-height:1.5;color:var(--sepia)}
 .sci i{font-style:normal;color:var(--ink)}
+/* length, wingspan and weight: always one line under the name, in a smaller hand (fit() shrinks it if it would not fit) */
+.dims{margin:.15em 0 0;font-size:max(.64em,13px);line-height:1.45;color:var(--ink);white-space:nowrap;overflow:hidden}
+.dims span+span{margin-left:1em}.dims b{font-weight:400;color:var(--sepia)}
 svg.rule{display:block;width:100%;height:14px;margin:.25em 0;overflow:visible}
 svg.rule path{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;opacity:.55}
 #summary{margin:0 0 .45em}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 .6em;margin:0}
 dt{color:var(--sepia)}dd{margin:0}
 .credits{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.4em;font-size:14px;line-height:1.5;color:var(--sepia);text-align:center}
-.credits p{margin:0}
+.credits p{margin:0}.credits .nw{white-space:nowrap}
 .msg{text-align:center;padding:80px 0}
 /* phones: smaller words so the parts of the day and both buttons share one line */
 @media (max-width:400px){#date{font-size:17.5px}}
@@ -80,7 +83,7 @@ dt{color:var(--sepia)}dd{margin:0}
 <div class="sheet" aria-hidden="true"><i></i></div>
 <nav id="pagenav" class="ink" aria-label="Site">
  <a href="index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 11.6C6 9 9 6.3 12.1 3.5c3 2.7 5.9 5.3 8.9 7.9"/><path d="M5.7 9.6c.2 3.7.1 7.3 0 11 4.2.2 8.4.1 12.7 0-.1-3.7-.2-7.4 0-11.2"/><path d="M12.2 11.1c1.3 0 2.1 1 2 2.1-.1 1.2-1 2-2.2 2-1.1-.1-2-1-1.9-2.2.1-1.1.9-1.9 2.1-1.9z"/><path d="M11.9 17.6c0 .5.1.9 0 1.3"/></svg></a>
- <a href="journal.html" aria-label="Today's birds" title="Today's birds" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.3c4-.2 8-.1 12 0 .2 5.8.1 11.6 0 17.4-4 .2-8 .1-12 0-.2-5.8-.1-11.6 0-17.4z"/><path d="M8.6 3.5c.1 5.7.1 11.4 0 17.1"/><path d="M15.6 3.4c.1 5.8.1 11.5-.1 17.3"/></svg></a>
+ <a href="journal.html" aria-label="Today's birds" title="Today's birds" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 19.4c-.1-4.9-.1-9.8 0-14.7.1-1.4 1-2.3 2.4-2.4 4.3-.1 8.6-.1 12.9 0 .1 6.5.1 13 0 19.5-4.3.1-8.6.1-12.9 0-1.5 0-2.4-1-2.4-2.4 0-1.3 1-2.2 2.4-2.3 4.3-.1 8.6-.1 12.9 0"/><path d="M14.6 2.5c.1 2.6.1 5.1 0 7.7l-1.6-1.4-1.6 1.4c-.1-2.6-.1-5.1 0-7.7"/></svg></a>
  <a href="about.html" aria-label="About this journal" title="About this journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 8.6c.1-2.7 1.9-4.6 4-4.6 2.3 0 4 1.7 3.8 3.9-.2 2.3-2.5 2.9-3.6 4.5-.6.9-.7 2-.7 3.3"/><path class="fill" d="M11.9 18.4c.7-.1 1.2.4 1.2 1s-.5 1.1-1.1 1.1c-.7 0-1.2-.4-1.2-1.1 0-.6.5-1 1.1-1z"/></svg></a>
 </nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -123,16 +126,18 @@ const pick=(d,s)=>{const n=birds.length,i=d*3+s;return birds[((i%n)+n)%n]};
 const wobble=(w,seed,y=7)=>{const r=rng(seed);let d=`M${2+r()*4} ${y+r()*2-1}`;const n=7;for(let i=1;i<=n;i++){const x=w*i/n-(i==n?3+r()*6:0);d+=` Q${x-w/n/2} ${y+(r()-.5)*3.2} ${x} ${y+(r()-.5)*1.6}`}return d};
 
 const fact=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
+const dim=(k,v)=>v?`<span><b>${k}</b> ${esc(v)}</span>`:'';
+const dims=b=>b.length||b.wingspan||b.weight?`<p class="dims ink">${dim('Length',b.length)}${dim('Wingspan',b.wingspan)}${dim('Weight',b.weight)}</p>`:'';
 const notes=b=>`
-  <p class="sci ink"><i>${esc(b.sci)}</i> · ${esc(b.familyName)} (${esc(b.family)})</p>
+  <p class="sci ink"><i>${esc(b.sci)}</i> · ${esc(b.familyName)} (${esc(b.family)})</p>${dims(b)}
   <svg class="rule" aria-hidden="true"><path d=""/></svg>
   <div class="ink"><p id="summary">${esc(b.summary)}</p>
-  <dl>${fact('Length',b.length)}${fact('Wingspan',b.wingspan)}${fact('Weight',b.weight)}${fact('Status',b.status)}</dl></div>
+  <dl>${fact('Status',b.status)}</dl></div>
 `;
 const credits=b=>{const p=b.photo,s=b.song;return `
   <p>Original photograph: <a href="${esc(p.page)}">${esc(p.by)}</a> <span class="lic">(${esc(p.license)})</span></p>
   <p>Audio: <a href="${esc(s.obs)}">${esc(s.by)}</a> <span class="lic">(${esc(s.license)})</span></p>
-  <p>Notes: <a href="${esc(b.wiki)}">Wikipedia</a> <span class="lic">(CC BY-SA 4.0)</span></p>
+  <p>Notes: <a href="${esc(b.wiki)}">Wikipedia</a> <span class="lic">(CC BY-SA 4.0)</span>${b.weightFrom==='avonet'?` <span class="nw">· <a href="https://doi.org/10.1111/ele.13898" title="Weight from AVONET">AVONET</a> <span class="lic">(CC BY 4.0)</span></span>`:''}</p>
 `};
 // the painting or the notes, one at a time; the choice holds from bird to bird
 let view='paint';
@@ -200,6 +205,8 @@ function fit(){const nt=document.querySelector('.notes');if(!nt||view!=='notes')
  let lo=11,hi=cap;   // the very longest notes may still need the box to scroll on the smallest phones
  if(fits(hi))lo=hi;else while(hi-lo>.25){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}
  nt.style.fontSize=lo+'px';
+ const dm=nt.querySelector('.dims');
+ if(dm){dm.style.fontSize='';for(let i=0;i<6&&dm.scrollWidth>dm.clientWidth;i++)dm.style.fontSize=parseFloat(getComputedStyle(dm).fontSize)*dm.clientWidth/dm.scrollWidth*.98+'px'}
  const rule=nt.querySelector('svg.rule');rule.querySelector('path').setAttribute('d',wobble(rule.clientWidth||400,cur*21+slot*7+3))}
 const sizer=new ResizeObserver(()=>{if(birds.length)$('date').textContent=pretty(fromNum(cur));fit()});sizer.observe(document.body);
 document.fonts?.ready.then(fit);
