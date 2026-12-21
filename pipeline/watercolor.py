@@ -356,14 +356,27 @@ def eye(c, Ms, D):
 
 
 def eyes_from_matte(c, D, em):
-    """The eyes where eyes.py found them, at their real size. A dark eye is a dark disc; an eye with
-    a pale or colored iris (owls, many raptors, vireos) is the iris's color around a dark pupil.
-    Each gets a catchlight from the upper left."""
-    def rr_of(x, y):
-        return np.sqrt((c.gx - x) ** 2 + (c.gy - y) ** 2)
+    """The eyes where eyes.py found them, at their real size, painted like the rest of the plate:
+    slightly uneven blots with soft, pooled edges. A dark eye is one dark blot; an eye with a pale or
+    colored iris (owls, many raptors, parrots) is a wash of the iris's color around a dark pupil.
+    The catchlight is lifted out of the paint, upper left."""
+    u, H, W = c.u, c.H, c.W
+    N = Noise(int(c.H) * 7919 + int(c.W))         # its own noise, so the other layers don't change
+    wob = N.fbm(H, W, 12 * u + 3, 2) - .5
+    tex = 0.85 + 0.3 * N.fbm(H, W, 5 * u + 2, 3)
+
+    def blot(x, y, r, soft):
+        """An uneven disc: edge pushed in and out by the noise, softened over `soft` px."""
+        rr = np.sqrt((c.gx - x) ** 2 + (c.gy - y) ** 2) + 0.25 * r * wob
+        return smoothstep(r + soft, r - soft, rr)
+
+    def wash(m, T, k):
+        p, _ = pool((m > 0.5).astype(F32), max(1.0, 0.18 * k), 0.6)
+        return (m * np.minimum(p, 1.6) * tex)[..., None] * T
 
     n, lab, st, cen = cv2.connectedComponentsWithStats((em > 0.5).astype(np.uint8), 8)
     S = c.S
+    dark_T = np.array([1.75, 1.8, 1.85], F32)
     for i in range(1, n):
         m = lab == i
         if st[i, 4] < 4:
@@ -373,27 +386,26 @@ def eyes_from_matte(c, D, em):
         C = np.hypot(c.lab[..., 1][m], c.lab[..., 2][m])
         light = (L > 45) | (C > 25)
         r = np.sqrt(st[i, 4] / np.pi)
+        soft = max(1.2, 0.9 * u + 0.06 * r)
         if light.mean() > 0.35 and r > 0.012 * S:      # an iris you can see
             r = float(np.clip(r, 0.014 * S, 0.06 * S))
             iris = np.median(c.lab[m][light], 0)
-            T = lab_to_density(lab_style(iris[None, None], lift=0.08, chroma=1.1, cap=70))[0, 0]
-            disc = smoothstep(r + 1.2, r - 1.0, rr_of(ex, ey))
+            T = lab_to_density(lab_style(iris[None, None], lift=0.2, chroma=0.85, cap=48))[0, 0]
+            disc = blot(ex, ey, r, soft)
             dark = m & (c.lab[..., 0] < min(30, np.percentile(L, 30) + 8))
             if dark.sum() > 3:
                 py, px = np.argwhere(dark).mean(0)
                 pr = float(np.clip(np.sqrt(dark.sum() / np.pi), 0.35 * r, 0.7 * r))
             else:
                 py, px, pr = ey, ex, 0.5 * r
-            rim = smoothstep(r + 1.2, r - 1.0, rr_of(ex, ey)) - smoothstep(r - 0.6, r - 2.4, rr_of(ex, ey))
-            D = D * (1 - disc[..., None]) + disc[..., None] * T + (0.8 * rim)[..., None] * np.array([1.0, 1.05, 1.1], F32)
+            D = D * (1 - 0.85 * disc[..., None]) + wash(disc, T, r)
         else:                                          # a dark eye
-            r = float(np.clip(r, 0.011 * S, 0.022 * S))
-            px, py, pr = ex, ey, r
-        pupil = smoothstep(pr + 1.2, pr - 1.0, rr_of(px, py))
-        D = D * (1 - pupil[..., None]) + pupil[..., None] * np.array([2.0, 2.1, 2.2], F32)
-        cr = max(1.0, pr * 0.3)
-        cl = smoothstep(cr + 0.8, cr - 0.8, rr_of(px - pr * 0.32, py - pr * 0.36))
-        D = D * (1 - 0.95 * cl)[..., None]
+            px, py, pr = ex, ey, float(np.clip(r, 0.011 * S, 0.022 * S))
+        pupil = blot(px, py, pr, soft)
+        D = D * (1 - 0.85 * pupil[..., None]) + wash(pupil, dark_T, pr)
+        cr = max(1.0, pr * 0.28)
+        cl = blur(blot(px - pr * 0.3, py - pr * 0.34, cr, 0.7), 0.4 * u + 0.3)
+        D = D * (1 - 0.7 * cl)[..., None]
     return D
 
 
