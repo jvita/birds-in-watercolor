@@ -52,8 +52,11 @@ def photos(tid, title):
 
 def main(tid, title, skip_usable=0):
     skip_usable = int(skip_usable)
+    import cv2
+    import numpy as np
     from PIL import Image
 
+    import eyes
     import segment
     from watercolor import paint, paper_to_alpha, save_jpg, seed_for
     t, cands = photos(int(tid), title)
@@ -81,6 +84,11 @@ def main(tid, title, skip_usable=0):
     i, p, im, a = chosen
     fg, _ = segment.depth_fg(models, im, a)
     segment.save_cutout(slug, im, a, fg)
+    del models
+    sam = eyes.load_model()                    # optional: without it the painter finds the eyes itself
+    if sam is not None:
+        cv2.imwrite(str(work('eyes', mkdir=True) / f'{slug}.png'),
+                    eyes.find(sam, np.asarray(im), (np.asarray(a) * 255).astype(np.uint8)))
     jpg = work('paint', mkdir=True) / f'{slug}.jpg'
     save_jpg(jpg, paint(WORK, slug, seed_for(slug)))
     paper_to_alpha(jpg, work('img', mkdir=True) / f'{slug}.webp')

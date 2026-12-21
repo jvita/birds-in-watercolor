@@ -46,6 +46,7 @@ collection, not to run the site. Each step is resumable and caches what it downl
 | 1 | `species.py` | Birds with openly licensed, research-grade song recordings on iNaturalist |
 | 2 | `meta.py` | Names, Wikipedia's opening paragraph, sizes (`sizes.py`; weights the article lacks from AVONET, `avonet.py`), status, candidate photos |
 | 3 | `segment.py` | Picks a usable photo and cuts out the bird and perch (BiRefNet, Depth Anything V2; GPU) |
+| 3b | `eyes.py` | Finds the eyes (SAM 3; GPU; needs access to `facebook/sam3` on Hugging Face). Optional: without it the painter finds them itself. Run it on `work/originals` too |
 | 4 | `paint.py` | Paints each bird (`watercolor.py`) and makes the paper transparent |
 | 4b | `anim.py` | Maps each painting's layers, so the site can paint it in (no GPU) |
 | 5 | `songs.py` | Picks a clean song excerpt for each bird, screened with BirdNET |

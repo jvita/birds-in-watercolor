@@ -2,7 +2,7 @@
 
 No generative model is involved. The photo is read for a few decisions (the outline, big flat color
 shapes, where the lights and darks are), and the painting is built from those, in three transparent
-glazes over a light wash, with the perch as a pale wash and a few loose washes and spatters around.
+glazes over a light wash, with the perch in flat pale washes and a few loose washes and spatters around.
 
 Pigment is modelled as optical density on paper:  color = paper * exp(-sum of layer densities),
 so overlapping glazes darken the way real transparent washes do.
@@ -199,6 +199,13 @@ def load(folder, slug):
     return img, ab, np.maximum(af, ab)
 
 
+def load_eyes(folder, slug):
+    """The eye matte from eyes.py (0-1, at the photo's size; empty if no eye shows), or None if it
+    wasn't made, in which case the painter looks for the eye itself."""
+    e = cv2.imread(f'{folder}/eyes/{slug}.png', 0)
+    return None if e is None else e.astype(F32) / 255
+
+
 def scale_and_frame(img, ab, target=TARGET):
     """Scale so the bird is `target` px across, and choose the plate's frame around it.
     Returns (img, ab, k, (y0, x0, height, width), pad): pad is how far the frame runs past the photo."""
@@ -222,28 +229,34 @@ def scale_and_frame(img, ab, target=TARGET):
     return img, ab, k, (y0, x0, ch, cw), pad
 
 
-def prepare(img, ab, af, target=TARGET):
+def prepare(img, ab, af, eyes=None, target=TARGET):
     """The plate's inputs: the photo's color inside the foreground only (diffused outward), the bird
-    matte, the perch matte, and each pixel's distance to the photo's edge (so the perch can fade
-    out before the photo ends)."""
+    matte, the perch matte, each pixel's distance to the photo's edge (so the perch can fade
+    out before the photo ends), and the eye matte (None if there isn't one), all in the plate's frame."""
     img, ab, k, (y0, x0, ch, cw), pad = scale_and_frame(img, ab, target)
     af = np.clip(cv2.resize(af, None, fx=k, fy=k, interpolation=cv2.INTER_LINEAR), 0, 1)
+    if eyes is not None:
+        eyes = np.clip(cv2.resize(eyes, (ab.shape[1], ab.shape[0]), interpolation=cv2.INTER_AREA), 0, 1)
     valid = np.ones(ab.shape, F32)
     if pad:
         valid = cv2.copyMakeBorder(valid, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
         img = cv2.copyMakeBorder(img, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
         ab = cv2.copyMakeBorder(ab, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
         af = cv2.copyMakeBorder(af, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
+        if eyes is not None:
+            eyes = cv2.copyMakeBorder(eyes, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
         y0 += pad
         x0 += pad
     sl = (slice(y0, y0 + ch), slice(x0, x0 + cw))
     img, ab, af, valid = img[sl].copy(), ab[sl].copy(), af[sl].copy(), valid[sl].copy()
+    if eyes is not None:
+        eyes = eyes[sl].copy()
     core = cv2.erode((af > 0.6).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(F32)
     img = fill_outside(img * core[..., None], core, 4)
     vb = valid.copy()
     vb[0, :] = vb[-1, :] = vb[:, 0] = vb[:, -1] = 0
     edge_d = cv2.distanceTransform((vb > 0).astype(np.uint8), cv2.DIST_L2, 5) / target
-    return img, ab, np.clip(af - ab, 0, 1) * (ab < 0.5), edge_d
+    return img, ab, np.clip(af - ab, 0, 1) * (ab < 0.5), edge_d, eyes
 
 
 # ---------------------------------------------------------------- painting
@@ -342,29 +355,83 @@ def eye(c, Ms, D):
     return D * (1 - 0.95 * cl)[..., None]
 
 
+def eyes_from_matte(c, D, em):
+    """The eyes where eyes.py found them, at their real size. A dark eye is a dark disc; an eye with
+    a pale or colored iris (owls, many raptors, vireos) is the iris's color around a dark pupil.
+    Each gets a catchlight from the upper left."""
+    def rr_of(x, y):
+        return np.sqrt((c.gx - x) ** 2 + (c.gy - y) ** 2)
+
+    n, lab, st, cen = cv2.connectedComponentsWithStats((em > 0.5).astype(np.uint8), 8)
+    S = c.S
+    for i in range(1, n):
+        m = lab == i
+        if st[i, 4] < 4:
+            continue
+        ex, ey = cen[i]
+        L = c.lab[..., 0][m]
+        C = np.hypot(c.lab[..., 1][m], c.lab[..., 2][m])
+        light = (L > 45) | (C > 25)
+        r = np.sqrt(st[i, 4] / np.pi)
+        if light.mean() > 0.35 and r > 0.012 * S:      # an iris you can see
+            r = float(np.clip(r, 0.014 * S, 0.06 * S))
+            iris = np.median(c.lab[m][light], 0)
+            T = lab_to_density(lab_style(iris[None, None], lift=0.08, chroma=1.1, cap=70))[0, 0]
+            disc = smoothstep(r + 1.2, r - 1.0, rr_of(ex, ey))
+            dark = m & (c.lab[..., 0] < min(30, np.percentile(L, 30) + 8))
+            if dark.sum() > 3:
+                py, px = np.argwhere(dark).mean(0)
+                pr = float(np.clip(np.sqrt(dark.sum() / np.pi), 0.35 * r, 0.7 * r))
+            else:
+                py, px, pr = ey, ex, 0.5 * r
+            rim = smoothstep(r + 1.2, r - 1.0, rr_of(ex, ey)) - smoothstep(r - 0.6, r - 2.4, rr_of(ex, ey))
+            D = D * (1 - disc[..., None]) + disc[..., None] * T + (0.8 * rim)[..., None] * np.array([1.0, 1.05, 1.1], F32)
+        else:                                          # a dark eye
+            r = float(np.clip(r, 0.011 * S, 0.022 * S))
+            px, py, pr = ex, ey, r
+        pupil = smoothstep(pr + 1.2, pr - 1.0, rr_of(px, py))
+        D = D * (1 - pupil[..., None]) + pupil[..., None] * np.array([2.0, 2.1, 2.2], F32)
+        cr = max(1.0, pr * 0.3)
+        cl = smoothstep(cr + 0.8, cr - 0.8, rr_of(px - pr * 0.32, py - pr * 0.36))
+        D = D * (1 - 0.95 * cl)[..., None]
+    return D
+
+
 def perch_layer(c, ap, edge_d, strength=0.7):
-    """The perch: a pale transparent wash in its real shape, a little light and dark for form,
-    dry-brush edges, fading away from the bird."""
+    """The perch, painted rather than copied: a pale flat wash in its shape and a darker glaze over
+    its shadows, both in simplified shapes with hard, pooled edges, the way the bird is painted.
+    Away from the bird it ends in a ragged edge, with a little dry brush, rather than fading out."""
     u, N, H, W = c.u, c.N, c.H, c.W
+    none = np.zeros((H, W, 3), F32)
     if ap.sum() < (20 * u) ** 2:
-        return np.zeros((H, W, 3), F32)
+        return none
     dist = cv2.distanceTransform((~c.M0).astype(np.uint8), cv2.DIST_L2, 5) / c.S
-    fade = smoothstep(0.36, 0.08, dist + 0.25 * (N.fbm(H, W, 120 * u, 3) - .5))
-    fade *= smoothstep(0.02, 0.2, edge_d + 0.12 * (N.fbm(H, W, 90 * u, 3) - .5))
+    f = smoothstep(0.36, 0.08, dist + 0.25 * (N.fbm(H, W, 120 * u, 3) - .5))
+    f *= smoothstep(0.02, 0.2, edge_d + 0.12 * (N.fbm(H, W, 90 * u, 3) - .5))
     dx, dy = N.field(H, W, 50 * u, 3.5 * u)
     A = smoothstep(0.35, 0.65, remap(blur(ap, 3 * u), dx, dy))
+    f += 0.20 * (N.fbm(H, W, 90 * u, 3) - .5) + 0.04 * (N.fbm(H, W, 12 * u, 2) - .5)   # a ragged reach
+    A *= smoothstep(0.30, 0.36, f)
     Mp = A > 0.5
-    lab_p = fill_outside(blur(c.lab, 6 * u), Mp.astype(F32), 6 * u)
-    T = lab_to_density(lab_style(lab_p, lift=0.42, chroma=0.65, cap=40))
-    T = blur(fill_outside(T, Mp.astype(F32), 6 * u), 9 * u)
-    Lp = blur(c.lab[..., 0], 8 * u)
-    mean = np.median(Lp[Mp]) if Mp.any() else 50
-    T *= np.clip(1 + 0.012 * (mean - Lp), 0.6, 1.6)[..., None]
-    dry = smoothstep(0.30, 0.5, N.fbm(H, W, 16 * u, 3))
-    edge_zone = smoothstep(0.9, 0.4, A)
-    A = A * (1 - edge_zone * (1 - dry)) * fade
-    p, _ = pool((A > 0.3).astype(F32), 3 * u, 0.5)
-    return (A * p * strength * (0.8 + 0.4 * N.fbm(H, W, 50 * u, 3)))[..., None] * T
+    _, lab, st, _ = cv2.connectedComponentsWithStats(Mp.astype(np.uint8), connectivity=8)
+    crumbs = np.isin(lab, np.nonzero(st[:, 4] < (25 * u) ** 2)[0])     # no stray specks
+    A[crumbs] = 0
+    Mp &= ~crumbs
+    if Mp.sum() < 50:
+        return none
+    rgb8 = (np.clip(fill_outside(c.rgb, Mp.astype(F32), 6 * u), 0, 1) * 255).astype(np.uint8)
+    ms = cv2.pyrMeanShiftFiltering(rgb8, max(4, int(16 * u)), 26).astype(F32) / 255   # flat shapes
+    labm = rgb2lab(ms).astype(F32)
+    T = fill_outside(lab_to_density(lab_style(labm, lift=0.40, chroma=0.7, cap=40)), Mp.astype(F32), 6 * u)
+    Lm = blur(labm[..., 0], 9 * u)
+    shadow = smoothstep(0.4, 0.6, remap(blur((Lm < np.percentile(Lm[Mp], 35)).astype(F32), 10 * u), dx, dy)) * Mp
+    dry = smoothstep(0.30, 0.5, N.fbm(H, W, 14 * u, 3))
+    wash = Mp * (1 - smoothstep(0.55, 0.36, f) * (1 - dry))           # dry brush where it runs out
+    D = np.zeros((H, W, 3), F32)
+    for g, frac, b, pk in ((wash, 0.75, 22, 0.55), (shadow, 0.45, 5, 0.7)):
+        p, _ = pool((g > 0.5).astype(F32), (3 + 2 * N.r.random()) * u, pk)
+        D += (g * p * frac * (0.8 + 0.4 * N.fbm(H, W, 60 * u, 3)))[..., None] * blur(T, b * u)
+    return D * (strength * (1 + 0.3 * c.gran) * (0.75 + 0.25 * np.clip(f, 0, 1)))[..., None]
 
 
 def surroundings(c, Z, Asil):
@@ -442,7 +509,7 @@ def paint(folder, slug, seed, on_step=None, on_parts=None):
     painting's separate layers as pigment densities, plus the glaze shapes (pipeline/anim.py
     uses them to animate the painting). Neither changes anything in the painting."""
     step = on_step or (lambda *a: None)
-    rgb, ab, ap, edge_d = prepare(*load(folder, slug))
+    rgb, ab, ap, edge_d, em = prepare(*load(folder, slug), load_eyes(folder, slug))
     c = Ctx(rgb, ab, seed)
     u, N = c.u, c.N
     step('cut', rgb, np.maximum(ab, np.clip(ap, 0, 1) * 0.85))
@@ -476,7 +543,7 @@ def paint(folder, slug, seed, on_step=None, on_parts=None):
     wz = np.isin(Z['zone'], list(Z['white'])).astype(F32)
     D *= (1 - 0.5 * wz * (1 - g3))[..., None]      # whites lifted
     D, _ = form(c, Ms, D, 0.35, 0.2)
-    D = eye(c, Ms, D)
+    D = eye(c, Ms, D) if em is None else eyes_from_matte(c, D, em)
     D = D * Aw[..., None] * (1 + 0.30 * c.gran * Aw)[..., None]   # soft edges, granulation
     bird = blur(D, 0.6 * u + 0.3)
 

@@ -7,7 +7,7 @@ scikit-image==0.26.0
 scipy==1.18.1
 pillow==13.0.0
 pandas==3.1.2
-# segmentation (segment.py, extra.py): BiRefNet and Depth Anything V2, on a CUDA GPU
+# segmentation (segment.py, eyes.py, extra.py): BiRefNet, Depth Anything V2 and SAM 3, on a CUDA GPU
 torch==2.11.0
 torchvision==0.26.0
 transformers==5.27.1
