@@ -18,6 +18,9 @@ import java.util.Set;
  */
 final class Kiosk {
     private static final String HIDDEN = "hidden";
+    /** Background apps with no icon that would still pop up over the journal. Sprint's
+     *  update client retries its dialog every 5 seconds forever, blocked by the kiosk. */
+    private static final String[] NAGS = {"com.redbend.vdmc"};
 
     static DevicePolicyManager dpm(Context c) {
         return (DevicePolicyManager) c.getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -49,6 +52,7 @@ final class Kiosk {
             String p = r.activityInfo.packageName;
             if (!p.equals(me) && dpm.setApplicationHidden(admin, p, true)) hidden.add(p);
         }
+        for (String p : NAGS) if (dpm.setApplicationHidden(admin, p, true)) hidden.add(p);
         prefs.edit().putStringSet(HIDDEN, hidden).apply();
     }
 

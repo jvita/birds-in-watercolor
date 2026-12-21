@@ -2,6 +2,7 @@ package org.birdsinwatercolor.frame;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.os.Bundle;
@@ -85,11 +86,20 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (Kiosk.owner(this)) startLockTask();
+        pin();
         web.onResume();
         if (!slot().equals(shown)) openToday();
         else web.evaluateJavascript(RESUME, null);
         clock.postDelayed(tick, 30_000);
+    }
+
+    /** Pins the journal to the screen. Android refuses while the task isn't in front yet
+     *  (as just after an update), so this runs again when the window gets focus. */
+    private void pin() {
+        if (!Kiosk.owner(this)) return;
+        ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        if (am.getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE) return;
+        try { startLockTask(); } catch (RuntimeException notYet) {}
     }
 
     @Override protected void onPause() {
@@ -109,6 +119,7 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
+        if (focus) pin();
         if (focus) web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
