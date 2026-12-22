@@ -15,9 +15,10 @@
 html,body{margin:0;height:100%;overflow:hidden}
 body{height:100dvh;min-height:0}
 main{--top:calc(var(--rim) + clamp(4px,1vw,12px));height:100%;max-width:1800px;margin:0 auto;display:flex;flex-direction:column;padding:var(--top) calc(var(--rim) + max(14px,3vw)) calc(var(--rim) + clamp(6px,1.4vh,18px)) calc(var(--rim) + max(18px,3.6vw))}
-header{flex:none}
+header{flex:none;position:relative;z-index:3}
 .dateline{display:flex;align-items:baseline;column-gap:12px;height:44px;padding-right:136px}
-#date{font-weight:400;font-size:clamp(19px,1.9vw,25px);line-height:44px;margin:0;white-space:nowrap}
+.dateline h2{margin:0;font:inherit}
+#date{padding:0;font-weight:400;font-size:clamp(19px,1.9vw,25px);line-height:44px;margin:0;white-space:nowrap}
 /* the parts of the day at the left, the song and notes buttons at the right, on the line under the date */
 .bar{flex:none;display:flex;justify-content:space-between;align-items:center;font-size:20px;color:var(--sepia)}
 .tools{display:flex}
@@ -28,6 +29,24 @@ header{flex:none}
 #slots .dot{opacity:.6}
 #today{min-height:44px;padding:0 4px;font-size:16px;color:var(--sepia);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #today[hidden]{display:none}
+#date:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+/* the calendar the date opens: the month on a torn scrap of the same paper, the day shown ringed in
+   ink and today underlined, as on the page */
+.cal{position:absolute;left:-12px;top:44px;z-index:5;padding:6px 12px 10px;animation:calin .16s ease-out}
+.cal[hidden]{display:none}
+.cal::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:4px 9px 6px 5px;filter:url(#deckle);background:var(--paper) var(--grain);
+box-shadow:inset 0 0 0 1px rgb(120 84 40/.25),inset 0 0 10px rgb(120 84 40/.22),3px 6px 16px rgb(0 0 0/.35)}
+@keyframes calin{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.cal{animation:none}}
+.cal-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-size:20px}
+.cal-head .nav svg{width:24px;height:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,44px);text-align:center}
+.cal-grid .wd{font-size:15px;line-height:26px;color:var(--sepia)}
+.cal-grid button{position:relative;height:44px;padding:0;font-size:19px;line-height:44px;border-radius:50%}
+.cal-grid button:hover{background:radial-gradient(circle,rgb(79 80 101/.13) 52%,transparent 68%)}
+.cal-grid .today{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.cal-grid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cal-grid path{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;opacity:.8}
 .tool,.nav{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:50%;color:var(--ink);opacity:.8;flex:none}
 .tool:hover,.nav:hover{opacity:1}
 .tool svg{width:24px;height:26px;overflow:visible}
@@ -48,7 +67,7 @@ h1{font-weight:400;font-size:clamp(28px,3.4vw,44px);line-height:1.3;margin:0;tex
 #app{flex:1;min-height:0;display:flex;flex-direction:column}
 .stage{flex:1;min-height:0;position:relative;margin:0 0 4px}
 .paint{margin:0;position:absolute;inset:0}
-.paint>img{display:block;width:100%;height:100%;object-fit:contain}
+.paint>img{display:block;width:100%;height:100%;object-fit:contain;will-change:opacity}
 /* the notes read from the top of the box, just under the name, in the largest hand that fits */
 .notes{position:absolute;inset:0;overflow:auto;padding-top:4px;font-size:21px}
 .notes>div{max-width:62ch;margin:0 auto}
@@ -68,7 +87,7 @@ dt{color:var(--sepia)}dd{margin:0}
 .msg{text-align:center;padding:80px 0}
 /* phones: smaller words so the parts of the day and both buttons share one line */
 @media (max-width:400px){#date{font-size:17.5px}}
-@media (max-width:340px){#date{font-size:15.5px}#today{font-size:14px}}
+@media (max-width:340px){#date{font-size:15.5px}#today{font-size:14px}.cal-grid{grid-template-columns:repeat(7,40px)}}
 @media (max-width:760px){
  header{margin-top:0}
  .bar{font-size:16px}
@@ -92,7 +111,8 @@ dt{color:var(--sepia)}dd{margin:0}
 </svg>
 <main>
 <header>
- <div class="dateline ink"><h2 id="date">Today</h2><button id="today" aria-label="Back to today" hidden><span class="long">back to </span>today</button></div>
+ <div class="dateline ink"><h2><button id="date" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal" title="Choose a day">Today</button></h2><button id="today" aria-label="Back to today" hidden><span class="long">back to </span>today</button></div>
+ <div id="cal" class="cal" role="dialog" aria-label="Choose a day" hidden></div>
  <div class="bar ink"><span id="slots" role="group" aria-label="Time of day"><button data-s="0">morning</button><span class="dot">·</span><button data-s="1">afternoon</button><span class="dot">·</span><button data-s="2">evening</button></span><span class="tools"><button id="song" class="tool" aria-pressed="true" aria-label="Mute the song"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M10.4 21.2V3.6c3 1.4 6.6 2.6 7.6 6.6"/><path class="fill" d="M10.2 21.4c-.4 2.6-3.6 4-6 3.2-1.8-.7-1.2-2.8.8-3.7 1.9-.9 4.3-.6 5.2.5z"/><path class="slash" d="M2.4 4.4c6.4 6.2 12.6 12.8 19 19.6"/></svg></button><button id="view" class="tool" data-view="paint" aria-label="Show the notes" title="Notes"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="to-notes"><path d="M6.2 3.3c4-.2 8-.1 12 0 .2 5.8.1 11.6 0 17.4-4 .2-8 .1-12 0-.2-5.8-.1-11.6 0-17.4z"/><path d="M8.7 8c2.3-.2 4.5-.1 6.8 0"/><path d="M8.6 11.9c2.3-.1 4.6-.1 6.9 0"/><path d="M8.7 15.8c1.5-.1 3-.1 4.4 0"/></g><g class="to-paint"><path d="M3.6 5.4c5.6-.2 11.2-.1 16.8 0 .2 4.4.1 8.8 0 13.2-5.6.2-11.2.1-16.8 0-.2-4.4-.1-8.8 0-13.2z"/><path d="M4 16.4c2.6-2.6 4.6-4.4 6.6-4.6 1.6-.1 2.6 1.6 4.2 1.4 1.6-.2 3-1.6 5-3"/><path d="M15.6 7.6c.9 0 1.5.6 1.5 1.4s-.7 1.4-1.5 1.4-1.4-.6-1.4-1.4.6-1.4 1.4-1.4z"/></g></svg></button></span></div>
 </header>
 <div class="namebar"><button class="nav" id="prev" aria-label="Previous day"><svg viewBox="0 0 30 20" class="ink"><path d="M28 10.5C20 9.6 11 10.4 3 10M9 3.5C7 6 5 8 2.6 10c2.2 1.8 4.4 4 6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><h1 id="name" class="ink"></h1><button class="nav" id="next" aria-label="Next day"><svg viewBox="0 0 30 20" class="ink"><path d="M2 10.5C10 9.6 19 10.4 27 10M21 3.5c2 2.5 4 4.5 6.4 6.5-2.2 1.8-4.4 4-6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
@@ -150,6 +170,7 @@ let skip=()=>{};
 function render(){
  const b=pick(cur,slot),d=fromNum(cur);
  $('date').textContent=pretty(d);
+ closeCal();
  $('today').hidden=cur===today;
  for(const x of document.querySelectorAll('#slots button'))x.setAttribute('aria-pressed',+x.dataset.s===slot);
  $('name').textContent=b.name;
@@ -191,7 +212,7 @@ function start(){ensure();target=1;label();
  .then(()=>{if(ctx&&ctx.state!=='running')throw 0;waiting=false;label();run()})
  .catch(()=>{au.pause();target=0;waiting=true;label()})}
 function stop(){target=0;label();run()}
-const wake=e=>{if(waiting&&!muted&&!e.target.closest('#song,#view,#prev,#next,#today,#slots,a'))start()};
+const wake=e=>{if(waiting&&!muted&&!e.target.closest('#song,#view,#prev,#next,#today,#slots,#date,#cal,a'))start()};
 $('song').onclick=e=>{e.stopPropagation();if(target){setMuted(true);stop()}else{setMuted(false);start()}};
 addEventListener('pointerdown',wake);addEventListener('keydown',wake);
 // the picture-frame app (frame/) silences the song while the phone's screen is off
@@ -211,9 +232,40 @@ function fit(){const nt=document.querySelector('.notes');if(!nt||view!=='notes')
 const sizer=new ResizeObserver(()=>{if(birds.length)$('date').textContent=pretty(fromNum(cur));fit()});sizer.observe(document.body);
 document.fonts?.ready.then(fit);
 const go=(n,s=slot)=>{cur=n;slot=s;render()};
+// The date opens a calendar of its month. Any day can be picked: the birds go round for ever, both ways.
+// The arrow keys move through the days, Escape closes it, and so does a tap anywhere else, which does
+// nothing more (it doesn't replay the painting under it, say).
+const cal=$('cal');let calMonth=[0,0],eatUntil=0;
+// a hand-drawn ring, a little more than once round, the same for the same day
+const ring=seed=>{const r=rng(seed*7919+13),a0=r()*6.283,n=9,p=[];
+ for(let i=0;i<=10;i++){const a=a0-i/n*6.283,rad=15.5+(r()-.5)*1.6+i/n*1.4;p.push([20+Math.cos(a)*rad*1.12,21+Math.sin(a)*rad*.95])}
+ const f=v=>v.toFixed(1);let d=`M${f(p[0][0])} ${f(p[0][1])}`;
+ for(let i=1;i<p.length-1;i++){const [x,y]=p[i],[u,v]=p[i+1];d+=` Q${f(x)} ${f(y)} ${f((x+u)/2)} ${f((y+v)/2)}`}
+ return d};
+function drawCal(focus){
+ const [y,m]=calMonth,first=new Date(y,m,1),n0=dayNum(first),len=new Date(y,m+1,0).getDate();
+ if(focus<n0||focus>=n0+len)focus=cur>=n0&&cur<n0+len?cur:n0;
+ let g=['Su','Mo','Tu','We','Th','Fr','Sa'].map(c=>`<span class="wd" aria-hidden="true">${c}</span>`).join('')+'<span></span>'.repeat(first.getDay());
+ for(let i=0;i<len;i++){const n=n0+i;
+  g+=`<button data-n="${n}"${n===today?' class="today" aria-current="date"':''}${n===cur?' aria-pressed="true"':''} tabindex="${n===focus?0:-1}" aria-label="${fromNum(n).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}">${n===cur?`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${ring(n)}"/></svg>`:''}${i+1}</button>`}
+ cal.innerHTML=`<div class="ink"><div class="cal-head"><button class="nav" data-step="-1" aria-label="Previous month"><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M28 10.5C20 9.6 11 10.4 3 10M9 3.5C7 6 5 8 2.6 10c2.2 1.8 4.4 4 6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button><span aria-live="polite">${first.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</span><button class="nav" data-step="1" aria-label="Next month"><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M2 10.5C10 9.6 19 10.4 27 10M21 3.5c2 2.5 4 4.5 6.4 6.5-2.2 1.8-4.4 4-6.2 6.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div><div class="cal-grid">${g}</div></div>`;
+ return cal.querySelector(`[data-n="${focus}"]`)}
+function openCal(){const d=fromNum(cur);calMonth=[d.getFullYear(),d.getMonth()];
+ const b=drawCal(cur);cal.hidden=false;$('date').setAttribute('aria-expanded','true');b.focus()}
+function closeCal(back){if(cal.hidden)return;cal.hidden=true;$('date').setAttribute('aria-expanded','false');if(back)$('date').focus()}
+$('date').onclick=()=>cal.hidden?openCal():closeCal(true);
+cal.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.step){const s=+b.dataset.step;calMonth=[calMonth[0],calMonth[1]+s];const d=new Date(calMonth[0],calMonth[1],1);calMonth=[d.getFullYear(),d.getMonth()];
+  drawCal(cur);cal.querySelector(`[data-step="${s}"]`).focus()}
+ else{closeCal(true);go(+b.dataset.n)}};
+cal.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key],b=e.target.closest('[data-n]');
+ if(!k||!b)return;e.preventDefault();const n=+b.dataset.n+k,d=fromNum(n);calMonth=[d.getFullYear(),d.getMonth()];drawCal(n).focus()});
+cal.addEventListener('focusout',e=>{const t=e.relatedTarget;if(t&&!cal.contains(t)&&t!==$('date'))closeCal()});
+addEventListener('pointerdown',e=>{if(!cal.hidden&&!cal.contains(e.target)&&!e.target.closest('#date')){closeCal();eatUntil=performance.now()+800}},true);
+addEventListener('click',e=>{if(performance.now()<eatUntil){eatUntil=0;e.stopPropagation();e.preventDefault()}},true);
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('today').onclick=()=>go(today,nowSlot());
 for(const x of document.querySelectorAll('#slots button'))x.onclick=()=>go(cur,+x.dataset.s);
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
+addEventListener('keydown',e=>{if(!cal.hidden){if(e.key==='Escape')closeCal(true);return}if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
 const fromHash=()=>{const m=location.hash.match(/^#(\d{4})-(\d\d)-(\d\d)(?:\/([123]))?$/);
  return m?[dayNum(new Date(+m[1],m[2]-1,+m[3])),m[4]?m[4]-1:0]:[today,nowSlot()]};
 addEventListener('hashchange',()=>{const [n,s]=fromHash();if(n!==cur||s!==slot)go(n,s)});

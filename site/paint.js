@@ -6,6 +6,7 @@
 // color = paper * exp(-density), with each layer's share of the density laid down as it is painted.
 //
 //   paintIn(img, mapSrc, {delay})   paints the <img> in, over it, then shows the <img> itself.
+//       Give the <img> will-change: opacity in the page's CSS, so hiding it costs no redrawing.
 //       Returns a function that skips to the end, or null when the picture just shows (less motion
 //       asked for, or no WebGL). If the map is missing or slow, the picture shows as it is.
 //   paintAnim(canvas, paintingImg, mapImg)   the animation itself: .play(done), .draw(seconds), .stop()
@@ -19,8 +20,10 @@ varying vec2 uv;
 uniform sampler2D paint, map;
 uniform float t;
 const vec3 P = vec3(.972,.961,.933);
-vec3 lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
-vec3 srgb(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+// gamma 2 in place of the sRGB curve: much cheaper on old phones, and as it goes both ways, the
+// finished painting still comes back exactly; only the frames in between are a shade different
+vec3 lin(vec3 c){return c*c;}
+vec3 srgb(vec3 c){return sqrt(clamp(c,0.,1.));}
 // step k of the painting: 0 before it starts, 1 once it is on, with a short fade between
 float on(float k){return smoothstep(k*${STEP},k*${STEP}+${FADE},t);}
 void main(){
@@ -107,14 +110,20 @@ void main(){
     if (still.matches || !window.WebGLRenderingContext) return null;
     const delay = (opts && opts.delay) || 0;
     let over = false, anim = null, canvas = null, timer = 0;
-    img.style.visibility = 'hidden';
+    // faded all but out rather than hidden: the page gives the picture its own layer (will-change:
+    // opacity), so this needs no redrawing. Old phones redraw a big picture shown or hidden late,
+    // flashing it or bare paper for a frame as the painting starts and ends
+    img.style.opacity = '.002';
     const end = () => {
       if (over) return;
       over = true; clearTimeout(timer);
       // the picture on and the canvas off in the same frame: never both, never neither
-      img.style.visibility = 'visible';
+      img.style.opacity = '';
       if (canvas) canvas.remove();
-      if (anim) anim.free();
+      // let go of the canvas's GPU memory only once it is off the screen: done in the same frame,
+      // old phones show the dropped canvas as a white box
+      const a = anim;
+      if (a) setTimeout(a.free, 500);
     };
     timer = setTimeout(end, PATIENCE);
     const map = new Image();
@@ -129,17 +138,20 @@ void main(){
       const w = img.clientWidth, h = img.clientHeight, r = img.naturalWidth / img.naturalHeight;
       const cw = w / h > r ? h * r : w, ch = w / h > r ? h : w / r;
       canvas = document.createElement('canvas');
-      // at the picture's own size, so the browser scales the two alike
-      canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+      // as many pixels as the screen shows, up to the picture's own: no more for the phone to paint
+      const k = Math.min(1, cw * (window.devicePixelRatio || 1) / img.naturalWidth);
+      canvas.width = Math.round(img.naturalWidth * k); canvas.height = Math.round(img.naturalHeight * k);
       Object.assign(canvas.style, {
         position: 'absolute', pointerEvents: 'none', left: img.offsetLeft + (w - cw) / 2 + 'px',
         top: img.offsetTop + (h - ch) / 2 + 'px', width: cw + 'px', height: ch + 'px',
         mixBlendMode: getComputedStyle(img).mixBlendMode,
+        opacity: 0,   // shown once it has drawn: until then old phones show a new canvas as a white box
       });
       img.parentNode.insertBefore(canvas, img.nextSibling);
       try { anim = paintAnim(canvas, img, map); } catch (e) { anim = null; }
       if (!anim) return end();
       anim.draw(0);
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (!over) canvas.style.opacity = ''; }));
       setTimeout(() => { if (!over) anim.play(end); }, delay);
     }).catch(end);
     return end;
